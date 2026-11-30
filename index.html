@@ -1129,6 +1129,45 @@ function speak(text, rate){
     if (p && p.catch) p.catch(function(){ ttsSpeak(text, rate); });
   } catch(e){ ttsSpeak(text, rate); }
 }
+/* 例句朗读（整句版）：有系统语音就优先用（整句更自然），否则用在线发音，
+   并带三级兜底：播放报错 → 切系统语音；3.5 秒还没开播 → 也切系统语音 */
+function speakSent(text, rate){
+  rate = rate || 0.85;
+  if (window.speechSynthesis && TTS_OK){ ttsSpeak(text, rate); return; }
+  try {
+    if (lastAudio){ try{ lastAudio.pause(); }catch(e){} lastAudio = null; }
+    const a = new Audio('https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(text) + '&type=2');
+    lastAudio = a;
+    let fell = false;
+    const fallback = function(){ if (fell) return; fell = true; try{ a.pause(); }catch(e){} ttsSpeak(text, rate); };
+    const p = a.play();
+    if (p && p.catch) p.catch(fallback);
+    a.addEventListener('error', fallback);
+    setTimeout(function(){ if (!fell && a.paused && a.currentTime === 0) fallback(); }, 3500);
+  } catch(e){ ttsSpeak(text, rate); }
+}
+/* 学习卡自动朗读：先读单词，读完后紧接着自动读例句 */
+function speakWordThenSent(wText, sentText){
+  if (window.speechSynthesis && TTS_OK){
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(wText);
+      u.lang = 'en-US'; u.rate = 0.8;
+      if (TTS_VOICES.length) u.voice = TTS_VOICES[0];
+      u.onend = function(){ speakSent(sentText); };
+      speechSynthesis.speak(u);
+      return;
+    } catch(e){}
+  }
+  try {
+    if (lastAudio){ try{ lastAudio.pause(); }catch(e){} lastAudio = null; }
+    const a = new Audio('https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(wText) + '&type=2');
+    lastAudio = a;
+    a.onended = function(){ speakSent(sentText); };
+    const p = a.play();
+    if (p && p.catch) p.catch(function(){ speak(wText); });
+  } catch(e){ speak(wText); }
+}
 /* 首次触摸时解锁音频播放（iOS/部分安卓 WebView 要求） */
 window.addEventListener('touchstart', function(){
   try { new Audio('').play().catch(function(){}); } catch(e){}
@@ -1305,7 +1344,7 @@ function renderLearn(){
       <button class="speak-btn" onclick="speak('${w.w}')">🔊</button>
       <div class="meaning">${w.m}</div>
       <div class="sent-line">
-        <button class="sent-spk" onclick="speak(decodeURIComponent('${encodeURIComponent(sent.e)}'))">🔊</button>
+        <button class="sent-spk" onclick="speakSent(decodeURIComponent('${encodeURIComponent(sent.e)}'))">🔊</button>
         <div><div class="sent-en">💬 ${sent.e}</div><div class="sent-cn">${sent.c}</div></div>
       </div>
       <div class="topic-chip">📚 ${w.topic}</div>
@@ -1314,7 +1353,7 @@ function renderLearn(){
     <div style="text-align:center;">
       <button class="btn" id="doneBtn" onclick="learnNext()" ${gateBtnDisabled?'disabled':''}>我学会了 ✅（+2⭐）</button>
     </div>`;
-  speak(w.w);
+  speakWordThenSent(w.w, sent.e);
 }
 function learnNext(){
   const w = learnQueue[learnIdx];
@@ -1770,7 +1809,7 @@ function renderQuiz(){
   } else if (q.type===4){
     body = `<div class="sent-quiz">${q.title}</div>`;
   } else if (q.type===6){
-    body = `<div class="sent-quiz">${q.title} <button class="sent-spk" style="vertical-align:middle;" onclick="speak(decodeURIComponent('${encodeURIComponent(q.title)}'))">🔊</button></div>`;
+    body = `<div class="sent-quiz">${q.title} <button class="sent-spk" style="vertical-align:middle;" onclick="speakSent(decodeURIComponent('${encodeURIComponent(q.title)}'))">🔊</button></div>`;
   } else if (q.type===3){
     body = `<div id="spellOut" class="spell-out">&nbsp;</div>
       <div id="tiles" class="tiles">${q.tiles.map((t,i)=>`<button class="tile" id="tile${i}" onclick="tapTile(this,'${t}')">${t}</button>`).join('')}</div>
@@ -1915,7 +1954,7 @@ function renderMistakes(){
     html += `<div class="reward-item" style="align-items:flex-start;">
       <div class="r-ico">❌</div>
       <div class="r-info"><div class="r-name">${w}　<span style="color:#8A7462; font-weight:normal; font-size:13px;">${o?o.m:''}</span></div>
-      ${s?`<div class="r-cost">${s.e}<br><span style="color:#8A7462;">${s.c}</span> <button class="sent-spk" style="width:26px;height:26px;font-size:13px;vertical-align:middle;" onclick="speak(decodeURIComponent('${encodeURIComponent(s.e)}'))">🔊</button></div>`:''}</div>
+      ${s?`<div class="r-cost">${s.e}<br><span style="color:#8A7462;">${s.c}</span> <button class="sent-spk" style="width:26px;height:26px;font-size:13px;vertical-align:middle;" onclick="speakSent(decodeURIComponent('${encodeURIComponent(s.e)}'))">🔊</button></div>`:''}</div>
       <div style="font-size:12px; color:#D9534F; white-space:nowrap;">错 ${S.mistakes[w].n} 次</div>
     </div>`;
   });
