@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>单词小明星 🌟 英语闯关乐园</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: 'Comic Sans MS','PingFang SC','Microsoft YaHei',sans-serif;
+    background: linear-gradient(160deg,#FFF7E8 0%,#FFE9F0 50%,#E8F6FF 100%);
+    min-height:100vh; color:#5B4636; padding-bottom:90px;
+  }
+  .header {
+    position:sticky; top:0; z-index:50;
+    background:rgba(255,255,255,.85); backdrop-filter:blur(8px);
+    padding:12px 16px; display:flex; align-items:center; gap:10px;
+    box-shadow:0 2px 12px rgba(255,140,80,.15);
+  }
+  .mascot { font-size:34px; animation:bob 2.5s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+  .header h1 { font-size:19px; color:#FF7B54; flex:1; }
+  .points-chip {
+    background:linear-gradient(135deg,#FFD166,#FFB84C);
+    border-radius:999px; padding:6px 14px; font-size:16px; font-weight:bold;
+    color:#7A4A00; box-shadow:0 3px 8px rgba(255,180,70,.4); white-space:nowrap;
+  }
+  .streak-chip {
+    background:linear-gradient(135deg,#FF9A8B,#FF6A88);
+    border-radius:999px; padding:6px 12px; font-size:14px; font-weight:bold;
+    color:#fff; white-space:nowrap;
+  }
+  .navbar {
+    position:fixed; bottom:0; left:0; right:0; z-index:50;
+    background:#fff; display:flex; box-shadow:0 -3px 15px rgba(0,0,0,.08);
+    border-radius:22px 22px 0 0; overflow:hidden;
+  }
+  .nav-btn {
+    flex:1; border:none; background:none; padding:9px 2px 11px;
+    font-size:11px; color:#B0A08E; font-family:inherit; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .nav-btn .ico { font-size:22px; transition:transform .2s; }
+  .nav-btn.active { color:#FF7B54; font-weight:bold; }
+  .nav-btn.active .ico { transform:scale(1.2); }
+  .page { padding:16px; max-width:560px; margin:0 auto; display:none; }
+  .page.active { display:block; animation:fadein .25s; }
+  @keyframes fadein { from{opacity:0; transform:translateY(8px)} to{opacity:1} }
+  .card {
+    background:#fff; border-radius:22px; padding:18px; margin-bottom:14px;
+    box-shadow:0 4px 14px rgba(255,140,80,.12);
+  }
+  .card h2 { font-size:17px; color:#FF7B54; margin-bottom:10px; }
+  .card h3 { font-size:15px; color:#5B4636; margin:8px 0 6px; }
+  .sub { font-size:13px; color:#A79584; }
+  .progress-bar { height:16px; background:#FFF0DC; border-radius:999px; overflow:hidden; margin:8px 0; }
+  .progress-fill {
+    height:100%; border-radius:999px;
+    background:linear-gradient(90deg,#4ECDC4,#45B7A8); transition:width .4s ease;
+  }
+  .btn {
+    display:inline-block; border:none; cursor:pointer; font-family:inherit;
+    border-radius:999px; padding:12px 26px; font-size:16px; font-weight:bold;
+    background:linear-gradient(135deg,#FF7B54,#FF9E7A); color:#fff;
+    box-shadow:0 4px 12px rgba(255,120,80,.4); transition:transform .15s;
+  }
+  .btn:active { transform:scale(.94); }
+  .btn:disabled { opacity:.45; box-shadow:none; }
+  .btn.teal { background:linear-gradient(135deg,#4ECDC4,#45B7A8); box-shadow:0 4px 12px rgba(70,190,180,.4); }
+  .btn.purple { background:linear-gradient(135deg,#A78BFA,#8B6CE7); box-shadow:0 4px 12px rgba(140,110,230,.4); }
+  .btn.yellow { background:linear-gradient(135deg,#FFD166,#FFB84C); color:#7A4A00; box-shadow:0 4px 12px rgba(255,180,70,.4); }
+  .btn.small { padding:8px 16px; font-size:14px; }
+  .btn.ghost { background:#FFF0DC; color:#C77B4E; box-shadow:none; }
+  .btn.danger { background:#FFE3E3; color:#D9534F; box-shadow:none; }
+  .flashcard {
+    background:linear-gradient(150deg,#fff 60%,#FFF3E0);
+    border-radius:26px; padding:30px 20px; text-align:center; margin-bottom:14px;
+    box-shadow:0 6px 20px rgba(255,140,80,.18); border:3px solid #FFE1C4;
+  }
+  .flashcard .emoji-big { font-size:56px; margin-bottom:6px; }
+  .flashcard .word-big { font-size:42px; color:#FF7B54; font-weight:bold; letter-spacing:1px; margin:4px 0; }
+  .flashcard .meaning { font-size:26px; color:#4A3B2F; margin:10px 0 4px; font-weight:bold; }
+  .flashcard .topic-chip {
+    display:inline-block; font-size:13px; color:#C77B4E; background:#FFF3E0;
+    border-radius:999px; padding:5px 14px; margin-top:10px;
+  }
+  .speak-btn {
+    width:64px; height:64px; border-radius:50%; border:none; cursor:pointer;
+    background:linear-gradient(135deg,#4ECDC4,#45B7A8); color:#fff; font-size:28px;
+    box-shadow:0 5px 14px rgba(70,190,180,.45); animation:pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .follow-box {
+    background:#F3FBFA; border:3px dashed #A8DCD6; border-radius:20px;
+    padding:14px 12px; margin-bottom:14px; text-align:center;
+  }
+  .follow-status { font-size:15px; color:#4A3B2F; margin-bottom:10px; line-height:1.5; min-height:24px; }
+  .follow-status.ok { color:#1F8F7E; font-weight:bold; }
+  .follow-status.bad { color:#D9534F; }
+  .vol-wrap { height:16px; background:#E5F5F3; border-radius:999px; margin:10px 26px 6px; overflow:hidden; border:2px solid #CDEDE9; }
+  .vol-bar { height:100%; width:0%; background:linear-gradient(90deg,#4ECDC4,#FFD166,#FF7B54); border-radius:999px; transition:width .1s; }
+  .vol-hint { font-size:12px; color:#7A9E99; }
+  .mic-btn {
+    border:none; cursor:pointer; font-family:inherit; border-radius:999px;
+    padding:10px 22px; font-size:16px; font-weight:bold; color:#fff;
+    background:linear-gradient(135deg,#A78BFA,#8B6CE7);
+    box-shadow:0 4px 12px rgba(140,110,230,.4); transition:transform .15s;
+  }
+  .mic-btn:active { transform:scale(.94); }
+  .mic-btn.listening { animation:pulse .8s infinite; background:linear-gradient(135deg,#FF7B54,#FF9E7A); }
+  .mic-btn:disabled { opacity:.5; box-shadow:none; }
+  .q-topic { font-size:14px; color:#A79584; text-align:center; margin-bottom:10px; }
+  .q-main { font-size:30px; text-align:center; color:#4A3B2F; font-weight:bold; margin:14px 0; min-height:44px; word-break:break-all; }
+  .opt-btn {
+    display:block; width:100%; border:3px solid #FFE1C4; background:#fff;
+    border-radius:18px; padding:14px; font-size:19px; font-family:inherit;
+    color:#5B4636; cursor:pointer; margin-bottom:10px; transition:all .15s; text-align:center;
+  }
+  .opt-btn:active { transform:scale(.97); }
+  .opt-btn.correct { background:#E3FAF3; border-color:#4ECDC4; color:#1F8F7E; font-weight:bold; }
+  .opt-btn.wrong { background:#FFECEC; border-color:#FF9B9B; color:#D9534F; }
+  .opt-btn:disabled { cursor:default; }
+  .feedback { text-align:center; font-size:17px; font-weight:bold; min-height:26px; margin:6px 0; }
+  .feedback.good { color:#1F8F7E; }
+  .feedback.bad { color:#D9534F; }
+  .calendar { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .cal-cell {
+    aspect-ratio:1; border-radius:10px; background:#FFF0DC; display:flex;
+    align-items:center; justify-content:center; font-size:12px; color:#C7B299;
+  }
+  .cal-cell.done { background:linear-gradient(135deg,#FFD166,#FFB84C); color:#fff; font-weight:bold; }
+  .cal-cell.today { border:2px dashed #FF7B54; color:#FF7B54; }
+  .reward-item {
+    display:flex; align-items:center; gap:12px; background:#FFF7EA;
+    border-radius:18px; padding:12px 14px; margin-bottom:10px;
+  }
+  .reward-item .r-ico { font-size:30px; }
+  .reward-item .r-info { flex:1; }
+  .reward-item .r-name { font-size:16px; font-weight:bold; color:#4A3B2F; }
+  .reward-item .r-cost { font-size:13px; color:#C77B4E; }
+  .reward-item.done { opacity:.6; }
+  .r-badge { font-size:13px; color:#1F8F7E; font-weight:bold; }
+  .r-btns { display:flex; gap:6px; }
+  .lesson-head { display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .lesson-head .l-ico { font-size:26px; }
+  .lesson-body { display:none; margin-top:12px; border-top:2px dashed #FFE1C4; padding-top:12px; }
+  .lesson-body.open { display:block; animation:fadein .2s; }
+  .lesson-body p { font-size:14px; line-height:1.8; color:#5B4636; }
+  .rule-box { background:#FFF7EA; border-radius:14px; padding:10px 14px; margin:8px 0; font-size:14px; line-height:1.9; }
+  .gq { font-size:15px; color:#4A3B2F; margin:14px 0 8px; font-weight:bold; }
+  .parent-row { display:flex; gap:8px; margin-bottom:8px; }
+  .parent-row input {
+    flex:1; border:2px solid #FFE1C4; border-radius:14px; padding:10px 12px;
+    font-size:15px; font-family:inherit; background:#fff; outline:none; color:#5B4636;
+  }
+  .parent-row input.cost { flex:0 0 90px; }
+  .seg { display:flex; border-radius:999px; overflow:hidden; border:2px solid #FFE1C4; width:fit-content; }
+  .seg button { border:none; padding:9px 20px; font-size:15px; font-family:inherit; cursor:pointer; background:#fff; color:#A79584; font-weight:bold; }
+  .seg button.on { background:#FF7B54; color:#fff; }
+  #celebrate { position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center; background:rgba(255,255,255,.75); }
+  #celebrate .pop {
+    background:#fff; border-radius:26px; padding:34px 30px; text-align:center;
+    box-shadow:0 10px 40px rgba(255,120,80,.3); max-width:320px; animation:zoomin .4s;
+  }
+  @keyframes zoomin { from{transform:scale(.5); opacity:0} to{transform:scale(1); opacity:1} }
+  .pop .big { font-size:60px; }
+  .pop h2 { color:#FF7B54; margin:10px 0 6px; }
+  .fall { position:fixed; top:-40px; font-size:26px; z-index:201; animation:fall 2.6s linear forwards; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+  .tip { font-size:12px; color:#B0A08E; text-align:center; margin-top:6px; }
+  /* 应用内确认/提示弹窗（替代原生 confirm/alert，避免被拦截） */
+  #uiModal { position:fixed; inset:0; z-index:210; display:none; align-items:center; justify-content:center; background:rgba(60,50,40,.45); }
+  #uiModal .ui-pop {
+    background:#fff; border-radius:26px; padding:26px 24px 20px; text-align:center;
+    box-shadow:0 10px 40px rgba(80,60,40,.35); max-width:320px; width:86%; animation:zoomin .3s;
+  }
+  #uiModal .ui-emoji { font-size:44px; }
+  #uiModal .ui-msg { font-size:16px; color:#5A4A3A; margin:10px 0 18px; line-height:1.5; white-space:pre-line; }
+  #uiModal .ui-btns { display:flex; gap:12px; justify-content:center; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="mascot">🐼</span>
+  <h1>单词小明星</h1>
+  <span class="streak-chip" id="streakChip">🔥 0天</span>
+  <span class="points-chip" id="pointsChip">⭐ 0</span>
+</div>
+
+<!-- ============ 今日任务 ============ -->
+<div class="page active" id="page-home">
+  <div class="card" id="homeCard"></div>
+  <div class="card">
+    <h2>🐼 皮皮说</h2>
+    <div id="tipText" style="font-size:15px; line-height:1.7;">今天也要加油哦！学完单词记得来找我答题呀～</div>
+  </div>
+  <div class="card">
+    <h2>📖 小知识</h2>
+    <div id="factText" style="font-size:14px; line-height:1.7; color:#8A7462;"></div>
+  </div>
+</div>
+
+<!-- ============ 单词本 ============ -->
+<div class="page" id="page-book">
+  <div class="card">
+    <h2>📚 我的单词本</h2>
+    <div class="sub" id="bookStat"></div>
+    <div class="tip">点任意单词可以听发音哦 🔊</div>
+  </div>
+  <div id="bookList"></div>
+</div>
+
+<!-- ============ 打卡 ============ -->
+<div class="page" id="page-checkin">
+  <div class="card" style="text-align:center;">
+    <div style="font-size:52px;" id="flameBig">🔥</div>
+    <h2 id="streakText">已连续打卡 0 天</h2>
+    <div class="sub">每坚持 7 天，额外奖励 10 颗星星！</div>
+  </div>
+  <div class="card">
+    <h2>📅 我的打卡日历</h2>
+    <div class="calendar" id="calendar"></div>
+  </div>
+  <div class="card">
+    <h2>⭐ 星星记录</h2>
+    <div id="pointsLog" style="font-size:14px; line-height:1.9; color:#8A7462;"></div>
+  </div>
+</div>
+
+<!-- ============ 奖励 ============ -->
+<div class="page" id="page-reward">
+  <div class="card">
+    <h2>🎁 奖励商店</h2>
+    <div class="sub">用星星兑换奖励吧！奖励由爸爸妈妈设置和修改～</div>
+  </div>
+  <div id="rewardList"></div>
+  <div class="card" id="parentCard">
+    <h2>👨‍👩‍👧 家长专区</h2>
+    <h3>每日任务设置</h3>
+    <div class="parent-row">
+      <input type="number" id="cfgNew" min="1" max="500" placeholder="每天新词数">
+      <input type="number" id="cfgQuiz" min="1" max="100" placeholder="每次答题数">
+    </div>
+    <div class="parent-row">
+      <input type="number" id="cfgGrammar" min="0" max="100" placeholder="每天语法题数">
+      <input type="number" id="cfgPhonics" min="0" max="100" placeholder="每天拼读题数">
+    </div>
+    <div class="tip">语法/拼读填 0 表示当天不安排（不计入打卡）</div>
+    <button class="btn small teal" onclick="saveCfg()">💾 保存任务设置</button>
+    <h3 style="margin-top:16px;">跟读检测模式</h3>
+    <select id="cfgFollow" style="width:100%; padding:10px; border:2px solid #FFE1C4; border-radius:12px; font-size:14px; font-family:inherit; background:#fff; color:#5B4636;">
+      <option value="on">🎤 麦克风检测（读对才能继续，默认）</option>
+      <option value="confirm">👨‍👩‍👧 家长确认（孩子读完后，家长点确认）</option>
+      <option value="off">⏭️ 关闭检测（可直接点「我学会了」）</option>
+    </select>
+    <div class="tip">在微信里直接打开 HTML 文件时麦克风会被禁用，建议选「家长确认」；想用麦克风检测，请用系统浏览器打开分享链接</div>
+    <button class="btn small teal" style="margin-top:8px;" onclick="saveFollowMode()">💾 保存跟读设置</button>
+    <h3 style="margin-top:16px;">添加新奖励</h3>
+    <div class="parent-row">
+      <input type="text" id="rewardName" placeholder="奖励名称，如：一个冰淇淋">
+      <input type="number" id="rewardCost" class="cost" placeholder="星星数" min="1">
+    </div>
+    <button class="btn small teal" onclick="addReward()">➕ 添加奖励</button>
+    <h3 style="margin-top:16px;">数据管理</h3>
+    <button class="btn small danger" onclick="resetAll()">🗑️ 清空全部学习记录</button>
+    <div class="tip">学习记录保存在本设备的浏览器里，换设备不会同步哦</div>
+  </div>
+</div>
+
+<!-- ============ 语法 ============ -->
+<div class="page" id="page-grammar">
+  <div class="card">
+    <h2>✏️ 语法小课堂（小学全语法 22 课 × 10 题）</h2>
+    <div class="sub">一节一节学，每课 10 道小练习，答对有星星拿！学会这些，初一之前都够用啦。</div>
+  </div>
+  <div id="grammarList"></div>
+</div>
+
+<!-- ============ 拼读规律 ============ -->
+<div class="page" id="page-phonics">
+  <div class="card">
+    <h2>🔤 发音规律小课堂（15 课 × 10 题）</h2>
+    <div class="sub">字母组合怎么读有规律！学会拼读，见到生词也能自己读出来。题目里点 🔊 可以听发音。</div>
+  </div>
+  <div id="phonicsList"></div>
+</div>
+
+<!-- 学习/答题全屏区域 -->
+<div class="page" id="page-learn"></div>
+<div class="page" id="page-quiz"></div>
+
+<div id="celebrate"><div class="pop" id="popBox"></div></div>
+
+<div id="uiModal"><div class="ui-pop">
+  <div class="ui-emoji" id="uiEmoji">🤔</div>
+  <div class="ui-msg" id="uiMsg"></div>
+  <div class="ui-btns">
+    <button class="btn small ghost" id="uiCancelBtn" onclick="uiClose(false)">取消</button>
+    <button class="btn small teal" id="uiOkBtn" onclick="uiClose(true)">确定</button>
+  </div>
+</div></div>
+
+<nav class="navbar">
+  <button class="nav-btn active" data-page="home" onclick="go('home')"><span class="ico">🏠</span>今日</button>
+  <button class="nav-btn" data-page="book" onclick="go('book')"><span class="ico">📚</span>单词本</button>
+  <button class="nav-btn" data-page="checkin" onclick="go('checkin')"><span class="ico">🔥</span>打卡</button>
+  <button class="nav-btn" data-page="reward" onclick="go('reward')"><span class="ico">🎁</span>奖励</button>
+  <button class="nav-btn" data-page="grammar" onclick="go('grammar')"><span class="ico">✏️</span>语法</button>
+  <button class="nav-btn" data-page="phonics" onclick="go('phonics')"><span class="ico">🔤</span>发音</button>
+</nav>
+
+<script>
+/* ================= 词库（1500+，小学至小升初词汇） =================
+   格式：类别 => "单词|中文 单词|中文 ..."，空格分隔 */
+const RAW = {
+"🐾|动物":`cat|猫 dog|狗 bird|鸟 fish|鱼 tiger|老虎 lion|狮子 elephant|大象 monkey|猴子 panda|熊猫 rabbit|兔子 duck|鸭子 pig|猪 horse|马 bear|熊 snake|蛇 wolf|狼 fox|狐狸 deer|鹿 giraffe|长颈鹿 zebra|斑马 kangaroo|袋鼠 koala|考拉 mouse|老鼠 hamster|仓鼠 squirrel|松鼠 turtle|乌龟 frog|青蛙 toad|蟾蜍 hen|母鸡 rooster|公鸡 chick|小鸡 goose|鹅 turkey|火鸡 sheep|绵羊 goat|山羊 cow|奶牛 bull|公牛 puppy|小狗 kitten|小猫 hare|野兔 owl|猫头鹰 eagle|老鹰 parrot|鹦鹉 sparrow|麻雀 crow|乌鸦 swan|天鹅 pigeon|鸽子 bat|蝙蝠 bee|蜜蜂 butterfly|蝴蝶 ant|蚂蚁 fly|苍蝇 mosquito|蚊子 spider|蜘蛛 worm|虫子 snail|蜗牛 dragonfly|蜻蜓 beetle|甲虫 moth|飞蛾 wasp|黄蜂 shark|鲨鱼 whale|鲸鱼 dolphin|海豚 octopus|章鱼 crab|螃蟹 lobster|龙虾 shrimp|虾 jellyfish|水母 starfish|海星 seal|海豹 penguin|企鹅 hedgehog|刺猬 camel|骆驼 donkey|驴 dinosaur|恐龙 leopard|豹子 hippo|河马 rhino|犀牛 crocodile|鳄鱼 gorilla|大猩猩 peacock|孔雀 magpie|喜鹊 swallow|燕子 woodpecker|啄木鸟 ox|耕牛`,
+"🍓|食物":`apple|苹果 banana|香蕉 orange|橙子 pear|梨 grape|葡萄 peach|桃子 strawberry|草莓 cherry|樱桃 mango|芒果 pineapple|菠萝 watermelon|西瓜 lemon|柠檬 lychee|荔枝 coconut|椰子 kiwi|猕猴桃 melon|甜瓜 papaya|木瓜 plum|李子 apricot|杏 fig|无花果 raisin|葡萄干 rice|米饭 noodles|面条 bread|面包 cake|蛋糕 biscuit|饼干 cookie|曲奇饼干 candy|糖果 chocolate|巧克力 sugar|糖 salt|盐 pepper|胡椒粉 oil|油 egg|鸡蛋 milk|牛奶 yogurt|酸奶 cheese|奶酪 butter|黄油 jam|果酱 honey|蜂蜜 hamburger|汉堡 sandwich|三明治 pizza|披萨 hotdog|热狗 chips|薯片 fries|炸薯条 soup|汤 salad|沙拉 porridge|粥 dumpling|饺子 bun|包子 pancake|煎饼 toast|吐司 pie|派 pudding|布丁 beef|牛肉 pork|猪肉 chicken|鸡肉 mutton|羊肉 sausage|香肠 ham|火腿 steak|牛排 tea|茶 coffee|咖啡 juice|果汁 water|水 cola|可乐 soda|汽水 lemonade|柠檬水 milkshake|奶昔 icecream|冰淇淋 popcorn|爆米花 peanut|花生 walnut|核桃 almond|杏仁 corn|玉米 potato|土豆 tomato|西红柿 cucumber|黄瓜 carrot|胡萝卜 cabbage|卷心菜 onion|洋葱 garlic|大蒜 eggplant|茄子 mushroom|蘑菇 pea|豌豆 bean|豆子 pumpkin|南瓜 radish|萝卜 spinach|菠菜 celery|芹菜 lettuce|生菜 broccoli|西兰花 cauliflower|菜花 meal|一餐 breakfast|早餐 lunch|午餐 dinner|晚餐 supper|晚饭 snack|零食 dessert|甜点 cream|奶油 flour|面粉 yolk|蛋黄`,
+"🎨|颜色形状":`red|红色 blue|蓝色 yellow|黄色 green|绿色 black|黑色 white|白色 pink|粉色 brown|棕色 purple|紫色 grey|灰色 golden|金色 silver|银色 colorful|彩色的 dark|深色的 color|颜色 circle|圆形 square|正方形 triangle|三角形 rectangle|长方形 heart|心形 diamond|菱形 oval|椭圆形 line|线 dot|点 shape|形状 size|大小 angle|角 cube|立方体 cross|十字形 round|圆的`,
+"🔢|数字":`zero|零 one|一 two|二 three|三 four|四 five|五 six|六 seven|七 eight|八 nine|九 ten|十 eleven|十一 twelve|十二 thirteen|十三 fourteen|十四 fifteen|十五 sixteen|十六 seventeen|十七 eighteen|十八 nineteen|十九 twenty|二十 thirty|三十 forty|四十 fifty|五十 sixty|六十 seventy|七十 eighty|八十 ninety|九十 hundred|百 thousand|千 million|百万 first|第一 second|第二 third|第三 fourth|第四 fifth|第五 half|一半 double|两倍 twice|两次`,
+"📅|时间与节日":`Monday|星期一 Tuesday|星期二 Wednesday|星期三 Thursday|星期四 Friday|星期五 Saturday|星期六 Sunday|星期日 weekday|工作日 weekend|周末 January|一月 February|二月 March|三月 April|四月 May|五月 June|六月 July|七月 August|八月 September|九月 October|十月 November|十一月 December|十二月 spring|春天 summer|夏天 autumn|秋天 winter|冬天 season|季节 day|天 week|星期 month|月份 year|年 hour|小时 minute|分钟 second|秒 morning|早晨 noon|中午 afternoon|下午 evening|傍晚 night|夜晚 midnight|午夜 today|今天 tomorrow|明天 yesterday|昨天 tonight|今晚 now|现在 early|早的 late|晚的 time|时间 clock|时钟 watch|手表 quarter|一刻钟 birthday|生日 festival|节日 holiday|假期 party|聚会 date|日期 century|世纪 Christmas|圣诞节 Spring-Festival|春节`,
+"🩺|身体与健康":`head|头 face|脸 eye|眼睛 ear|耳朵 nose|鼻子 mouth|嘴巴 tooth|牙齿 hair|头发 neck|脖子 shoulder|肩膀 arm|手臂 elbow|手肘 hand|手 finger|手指 nail|指甲 leg|腿 knee|膝盖 foot|脚 toe|脚趾 back|后背 chest|胸口 stomach|胃 belly|肚子 heart|心脏 blood|血液 bone|骨头 brain|大脑 skin|皮肤 muscle|肌肉 body|身体 healthy|健康的 sick|生病的 ill|生病的 fever|发烧 headache|头痛 cough|咳嗽 toothache|牙痛 stomachache|胃疼 pain|疼痛 medicine|药 pill|药丸 doctor|医生 nurse|护士 dentist|牙医 patient|病人 rest|休息 exercise|锻炼 hurt|受伤的 heel|脚跟 claw|爪子 paw|爪子`,
+"👨‍👩‍👧|家人朋友":`family|家庭 father|爸爸 mother|妈妈 dad|老爸 mom|老妈 brother|哥哥 sister|姐姐 son|儿子 daughter|女儿 grandfather|祖父 grandmother|祖母 grandpa|爷爷 grandma|奶奶 uncle|叔叔 aunt|阿姨 cousin|表亲 nephew|侄子 niece|侄女 husband|丈夫 wife|妻子 parent|父母 child|孩子 baby|婴儿 boy|男孩 girl|女孩 man|男人 woman|女人 friend|朋友 neighbor|邻居 classmate|同学 guest|客人 people|人们 person|人 human|人类 gentleman|绅士 lady|女士 twin|双胞胎 relative|亲戚 sir|先生`,
+"🏫|学校":`school|学校 classroom|教室 teacher|老师 student|学生 pupil|小学生 desk|课桌 chair|椅子 book|书 textbook|课本 notebook|笔记本 pen|钢笔 pencil|铅笔 ruler|尺子 eraser|橡皮 crayon|蜡笔 chalk|粉笔 blackboard|黑板 whiteboard|白板 bag|书包 backpack|背包 homework|作业 lesson|课 subject|科目 Chinese|语文 English|英语 math|数学 science|科学 music|音乐 art|美术 PE|体育课 history|历史 geography|地理 computer|电脑 playground|操场 library|图书馆 laboratory|实验室 office|办公室 gym|体育馆 door|门 window|窗户 wall|墙 floor|地板 picture|图画 map|地图 word|单词 sentence|句子 text|课文 page|页 letter|字母 number|数字 question|问题 answer|答案 test|考试 exam|大考 grade|年级 mark|分数 prize|奖品 bell|铃 flag|旗 grammar|语法 pronunciation|发音 paragraph|段落 dialogue|对话 poem|诗歌 riddle|谜语 knowledge|知识 talent|才能 habit|习惯 unit|单元 course|课程 form|表格 note|笔记 term|学期`,
+"🌤️|天气与宇宙":`sun|太阳 moon|月亮 star|星星 sky|天空 cloud|云 rain|雨 snow|雪 wind|风 storm|暴风雨 rainbow|彩虹 fog|雾 thunder|雷 lightning|闪电 sunshine|阳光 sunny|晴朗的 rainy|多雨的 snowy|下雪的 windy|有风的 cloudy|多云的 foggy|有雾的 hot|热的 cold|冷的 warm|温暖的 cool|凉爽的 dry|干燥的 wet|湿的 weather|天气 temperature|温度 earth|地球 space|太空 rocket|火箭 planet|行星 universe|宇宙 air|空气 nature|大自然 light|光 shadow|影子 sunrise|日出 sunset|日落 moonlight|月光`,
+"🏃|动作动词":`run|跑 jump|跳 walk|走路 swim|游泳 fly|飞 climb|爬 dance|跳舞 sing|唱歌 read|阅读 write|写 draw|画 paint|涂画 eat|吃 drink|喝 sleep|睡觉 wake|醒来 wash|洗 clean|打扫 cook|做饭 cut|切 open|打开 close|关上 give|给 take|拿走 bring|带来 carry|搬运 buy|买 sell|卖 pay|付款 spend|花费 send|寄 receive|收到 get|得到 have|有 do|做 make|制作 build|建造 fix|修理 break|打破 lose|丢失 find|找到 keep|保存 hold|拿着 touch|触摸 feel|感觉 go|去 come|来 leave|离开 arrive|到达 return|返回 stay|停留 live|居住 see|看见 look|看 watch|观看 hear|听见 listen|听 speak|说话 say|说 tell|告诉 talk|交谈 ask|问 answer|回答 meet|遇见 visit|参观 play|玩 work|工作 study|学习 learn|学会 think|思考 know|知道 understand|理解 remember|记住 forget|忘记 laugh|大笑 cry|哭 smile|微笑 shout|喊叫 whisper|低语 ride|骑 drive|开车 push|推 pull|拉 throw|扔 catch|接住 kick|踢 hit|打 bounce|拍球 wear|穿 put|放 help|帮助 love|爱 like|喜欢 hate|讨厌 want|想要 need|需要 try|尝试 hope|希望 wish|许愿 plan|计划 share|分享 wait|等待 hurry|赶快 stop|停止 start|开始 begin|开始 end|结束 borrow|借入 lend|借出 spell|拼写 count|数数 brush|刷 pick|挑选 pack|打包 call|打电话 follow|跟随 show|展示 save|节省 invite|邀请 thank|感谢 move|移动 turn|转动 sail|航行 ski|滑雪 skate|滑冰 hug|拥抱 nod|点头 shake|摇 wave|挥手 lift|举起 drop|掉落 smell|闻 taste|品尝 swing|荡秋千 slide|滑 roll|滚动 float|漂浮 sink|下沉 shine|照耀 burn|燃烧 freeze|结冰 melt|融化 dig|挖 tie|系 wrap|包 tear|撕 fold|折 stir|搅拌 pour|倒 boil|煮 fry|炸 bake|烤 peel|削皮 chop|剁 mix|混合 beat|打败 blow|吹 born|出生`,
+"🏘️|地点场所":`home|家 house|房子 room|房间 bedroom|卧室 kitchen|厨房 bathroom|浴室 living-room|客厅 garden|花园 yard|院子 zoo|动物园 farm|农场 hospital|医院 shop|商店 store|店铺 market|市场 supermarket|超市 mall|商场 restaurant|餐馆 hotel|旅馆 bank|银行 post-office|邮局 cinema|电影院 theater|剧院 museum|博物馆 station|车站 airport|机场 bus-stop|公交站 beach|海滩 hill|小山 river|河流 lake|湖 sea|大海 ocean|海洋 island|岛屿 city|城市 village|村庄 town|城镇 country|国家 street|街道 road|马路 bridge|桥 square|广场 factory|工厂 China|中国 Beijing|北京 Shanghai|上海 America|美国 England|英国 Japan|日本 pond|池塘 fountain|喷泉`,
+"🦋|形容词":`big|大的 small|小的 tall|高的 short|矮的 long|长的 high|高的 low|低的 wide|宽的 narrow|狭窄的 deep|深的 thick|厚的 new|新的 old|旧的 young|年轻的 good|好的 bad|坏的 nice|好看的 great|棒的 fine|不错的 wonderful|极好的 terrible|糟糕的 happy|开心的 sad|悲伤的 angry|生气的 tired|累的 hungry|饿的 thirsty|渴的 full|饱的 excited|兴奋的 surprised|惊讶的 proud|自豪的 afraid|害怕的 scared|害怕的 glad|高兴的 worried|担心的 nervous|紧张的 fast|快的 slow|慢的 quick|迅速的 easy|容易的 hard|困难的 difficult|困难的 clean|干净的 dirty|脏的 beautiful|美丽的 pretty|漂亮的 ugly|丑的 handsome|英俊的 rich|富有的 poor|贫穷的 expensive|昂贵的 cheap|便宜的 heavy|重的 light|轻的 strong|强壮的 weak|虚弱的 quiet|安静的 loud|大声的 noisy|吵闹的 kind|善良的 friendly|友好的 polite|礼貌的 honest|诚实的 brave|勇敢的 shy|害羞的 funny|滑稽的 boring|无聊的 interesting|有趣的 busy|忙碌的 free|空闲的 right|正确的 wrong|错误的 same|相同的 different|不同的 fat|胖的 thin|瘦的 important|重要的 dangerous|危险的 safe|安全的 careful|小心的 famous|著名的 popular|受欢迎的 lucky|幸运的 delicious|美味的 fresh|新鲜的 sweet|甜的 sour|酸的 salty|咸的 bitter|苦的 spicy|辣的 soft|软的 smooth|光滑的 rough|粗糙的 neat|整洁的 messy|乱糟糟的 true|真的 real|真正的 ready|准备好的 sure|确定的 sorry|抱歉的 welcome|受欢迎的 curly|卷曲的 special|特别的 strange|奇怪的 serious|严肃的 silly|傻傻的 clever|聪明的 smart|聪明的 stupid|笨的 lazy|懒惰的 diligent|勤奋的 generous|大方的 greedy|贪心的 rude|粗鲁的 gentle|温柔的 cute|可爱的 lovely|惹人爱的 empty|空的 crowded|拥挤的 modern|现代的 ancient|古老的 asleep|睡着的 awake|醒着的 alive|活着的 alone|单独的 bright|明亮的 shiny|闪亮的 sticky|黏的 tasty|好吃的 juicy|多汁的 ripe|成熟的 raw|生的 dead|死去的 wise|聪明的 flat|平的 similar|相似的 simple|简单的 equal|相等的 false|假的 foreign|外国的 public|公共的 pure|纯净的 sudden|突然的 whole|整个的 useful|有用的 main|主要的 perfect|完美的`,
+"👕|服装":`clothes|衣服 shirt|衬衫 T-shirt|T恤 dress|连衣裙 skirt|短裙 pants|裤子 trousers|长裤 jeans|牛仔裤 coat|外套 sweater|毛衣 jacket|夹克 vest|背心 uniform|校服 suit|一套衣服 sock|袜子 shoe|鞋 boot|靴子 slipper|拖鞋 sandal|凉鞋 hat|帽子 cap|鸭舌帽 scarf|围巾 glove|手套 belt|皮带 button|纽扣 pocket|口袋 zipper|拉链 raincoat|雨衣 swimsuit|泳衣 glasses|眼镜 ring|戒指 handbag|手提包 wallet|钱包 tie|领带 stocking|长筒袜 apron|围裙`,
+"🧸|日常物品":`table|桌子 bed|床 sofa|沙发 lamp|台灯 bulb|灯泡 phone|电话 TV|电视 radio|收音机 fridge|冰箱 oven|烤箱 stove|炉子 kettle|水壶 pot|锅 pan|平底锅 mug|马克杯 cup|杯子 glass|玻璃杯 bottle|瓶子 bowl|碗 plate|盘子 dish|碟子 tray|托盘 spoon|勺子 fork|叉子 knife|刀 chopsticks|筷子 toothbrush|牙刷 soap|肥皂 towel|毛巾 comb|梳子 mirror|镜子 umbrella|雨伞 candle|蜡烛 basket|篮子 bucket|水桶 broom|扫帚 mop|拖把 ladder|梯子 cage|笼子 box|盒子 key|钥匙 lock|锁 rope|绳子 chain|链条 wire|电线 tool|工具 hammer|锤子 shovel|铲子 toy|玩具 ball|球 kite|风筝 doll|娃娃 robot|机器人 puzzle|拼图 balloon|气球 lantern|灯笼 fireworks|烟花 gift|礼物 card|卡片 coin|硬币 money|钱 photo|照片 sticker|贴纸 stamp|邮票 envelope|信封 paper|纸 newspaper|报纸 magazine|杂志 scissors|剪刀 needle|针 thread|线 curtain|窗帘 pillow|枕头 blanket|毯子 cushion|靠垫 wardrobe|衣柜 shelf|架子 drawer|抽屉 suitcase|行李箱 mat|垫子 mask|面具 pearl|珍珠 shell|贝壳 silk|丝绸 wool|羊毛 straw|稻草 tap|水龙头 tissue|纸巾 toilet|马桶 tin|罐头 ribbon|丝带 medal|奖牌 fan|风扇 diary|日记 album|相册 machine|机器 engine|发动机 motor|马达 battery|电池 camera|相机 screen|屏幕 keyboard|键盘 printer|打印机 headphones|耳机 microphone|麦克风 video|视频 email|电子邮件 internet|互联网 password|密码 drone|无人机`,
+"🚗|交通出行":`car|汽车 bus|公交车 train|火车 plane|飞机 glider|滑翔机 ship|轮船 boat|小船 ferry|渡轮 tram|有轨电车 cable-car|缆车 coach|长途大巴 subway|地铁 taxi|出租车 truck|卡车 van|面包车 motorcycle|摩托车 jeep|吉普车 helicopter|直升机 tractor|拖拉机 wagon|四轮马车 tricycle|三轮车 wheel|轮子 tyre|轮胎 brake|刹车 engine|发动机 horn|喇叭 seat|座位 ticket|票 driver|司机 passenger|乘客 traffic|交通 accident|事故 speed|速度 luggage|行李 timetable|时刻表 left|左边的 right|右边的 straight|直的 ambulance|救护车`,
+"👷|职业":`worker|工人 farmer|农民 policeman|男警察 policewoman|女警察 soldier|士兵 cook|厨师 waiter|服务员 waitress|女服务员 cleaner|清洁工 postman|邮递员 fireman|消防员 artist|画家 singer|歌手 dancer|舞蹈家 writer|作家 player|运动员 scientist|科学家 engineer|工程师 pilot|飞行员 actor|男演员 actress|女演员 manager|经理 boss|老板 secretary|秘书 reporter|记者 photographer|摄影师 guide|导游 barber|理发师 tailor|裁缝 carpenter|木匠 fisherman|渔夫 judge|法官 lawyer|律师 baker|面包师 vet|兽医 coach|教练 job|工作`,
+"⚽|运动爱好":`football|足球 basketball|篮球 volleyball|排球 ping-pong|乒乓球 tennis|网球 baseball|棒球 badminton|羽毛球 hockey|曲棍球 golf|高尔夫 rugby|橄榄球 swimming|游泳 running|跑步 skating|滑冰 skiing|滑雪 cycling|骑自行车 boxing|拳击 judo|柔道 kungfu|功夫 surfing|冲浪 hiking|远足 climbing|攀岩 race|赛跑 game|游戏 sport|运动 match|比赛 team|队 winner|获胜者 champion|冠军 score|得分 record|纪录 warm-up|热身 hobby|爱好 song|歌曲 piano|钢琴 guitar|吉他 violin|小提琴 drum|鼓 flute|笛子 erhu|二胡 trumpet|小号 chess|国际象棋 painting|绘画 dancing|跳舞 fishing|钓鱼 camping|露营 campfire|篝火 sandcastle|沙堡`,
+"💬|日常用语":`hello|你好 hi|嗨 goodbye|再见 bye|拜拜 yes|是 no|不 OK|好的 thanks|谢谢 please|请 pardon|请再说一遍 excuse-me|打扰一下 greeting|问候 welcome|欢迎 congrats|恭喜`,
+"🔤|高频功能词":`I|我 you|你 he|他 she|她 it|它 we|我们 they|他们 me|我 him|他 her|她 us|我们 them|他们 my|我的 your|你的 his|他的 her|她的 its|它的 our|我们的 their|他们的 mine|我的（东西） myself|我自己 this|这 that|那 these|这些 those|那些 what|什么 who|谁 where|哪里 when|什么时候 why|为什么 how|怎样 which|哪个 whose|谁的 the|定冠词 a|一个 an|一个 and|和 but|但是 or|或者 so|所以 because|因为 if|如果 though|虽然 while|一会儿 in|在里面 on|在上面 at|在 to|到 from|从 with|和一起 for|为了 by|通过 about|关于 of|的 up|向上 down|向下 over|在上方 under|在下方 near|在附近 far|远的 behind|在后面 below|在下面 beside|在旁边 between|在中间 into|到里面 inside|在里面 outside|在外面 through|穿过 during|在期间 some|一些 any|任何 many|很多 much|很多 few|很少 little|很少的 more|更多的 most|最多的 very|非常 too|太 also|也 just|只是 only|仅仅 again|再次 always|总是 usually|通常 often|经常 sometimes|有时 never|从不 not|不 no|不 here|这里 there|那里 can|能 must|必须 should|应该 may|可以 will|将要 shall|将要 could|能够 would|愿意 all|全部 both|两个都 each|每个 every|每个 other|其他的 another|另一个 either|两者之一 neither|两者都不 none|一个也没有 then|然后 before|在之前 after|在之后 soon|很快 ago|以前 ever|曾经 even|甚至 enough|足够的 such|这样的 quite|相当 almost|几乎`,
+"🌲|自然地理":`mountain|山 valley|山谷 forest|森林 tree|树 grass|草 flower|花 leaf|叶子 stone|石头 rock|岩石 sand|沙子 soil|土壤 field|田地 plant|植物 seed|种子 root|根 branch|树枝 trunk|树干 petal|花瓣 bamboo|竹子 fire|火 flame|火焰 smoke|烟 ash|灰尘 dust|灰尘 ice|冰 frost|霜 dew|露水 steam|蒸汽 snowflake|雪花 raindrop|雨滴 tide|潮汐 wave|波浪 jungle|丛林 desert|沙漠 plain|平原 cave|山洞 volcano|火山 globe|地球仪 north|北方 south|南方 east|东方 west|西方 direction|方向 compass|指南针 feather|羽毛 fur|皮毛 nest|鸟巢 nut|坚果 bark|树皮 magic|魔法 magnet|磁铁`,
+"📦|高频名词":`thing|东西 something|某事物 nothing|什么都没有 anything|任何事物 everything|每件事 world|世界 life|生活 story|故事 name|名字 news|消息 idea|主意 way|方法 secret|秘密 dream|梦想 job|工作 work|工作 problem|问题 trouble|麻烦 matter|事情 food|食物 fruit|水果 vegetable|蔬菜 meat|肉 animal|动物 pet|宠物 insect|昆虫 peace|和平 war|战争 health|健康 luck|幸运 noise|噪音 sound|声音 voice|嗓音 ground|地面 ceiling|天花板 roof|屋顶 chimney|烟囱 fence|篱笆 gate|大门 tower|塔 castle|城堡 palace|宫殿 temple|寺庙 king|国王 queen|女王 prince|王子 princess|公主 fairy|仙女 hero|英雄 result|结果 example|例子 reason|原因 chance|机会 choice|选择 future|未来 past|过去 message|口信 information|信息 metal|金属 meter|米 plastic|塑料 waste|浪费 trade|贸易 speech|演讲 spirit|精神 interest|兴趣 culture|文化 skill|技术 meaning|意思 difference|差别 sweat|汗水 love|爱 joy|欢乐 anger|愤怒 fear|恐惧 courage|勇气 kindness|善良 patience|耐心 confidence|自信 friendship|友谊 happiness|幸福 sadness|悲伤 death|死亡 birth|出生 age|年龄 bottom|底部 top|顶部 side|边 front|前面 corner|角落 center|中心 point|点 group|小组 crowd|人群 member|成员 pair|一双 part|部分 row|一排 list|清单 order|命令 bill|账单 price|价格 cost|花费 sale|促销 business|生意 duty|责任 rule|规则 law|法律 police|警察`,
+"🌟|拓展高频词":`become|变得 seem|似乎 appear|出现 disappear|消失 happen|发生 continue|继续 repeat|重复 explain|解释 describe|描述 correct|改正 improve|提高 practice|练习 review|复习 translate|翻译 arrange|安排 accept|接受 refuse|拒绝 agree|同意 disagree|不同意 support|支持 encourage|鼓励 praise|表扬 punish|惩罚 forgive|原谅 trust|相信 believe|相信 doubt|怀疑 wonder|想知道 expect|期待 suppose|假设 guess|猜 pretend|假装 avoid|避免 miss|想念 attend|参加 join|加入 organize|组织 celebrate|庆祝 congratulate|恭喜 greet|问候 chat|聊天 discuss|讨论 argue|争论 prepare|准备 finish|完成 achieve|达成 succeed|成功 fail|失败 suffer|遭受 survive|生存 protect|保护 feed|喂养 raise|饲养 grow|生长 harvest|收割 collect|收集 gather|聚集 spread|传播 lead|带领 obey|服从 control|控制 manage|管理 operate|操作 create|创造 invent|发明 discover|发现 explore|探索 compare|比较 choose|选择 decide|决定 solve|解决 suggest|建议 advise|劝告 warn|警告 remind|提醒 check|检查 copy|复制 paste|粘贴 delete|删除 download|下载 upload|上传 search|搜索 type|打字 surf|冲浪 travel|旅行 journey|旅行 tour|游览 abroad|国外 enter|进入 exit|出口 escape|逃跑 dive|跳水 hang|挂 lean|靠 kneel|跪 bow|鞠躬 salute|敬礼 clap|鼓掌 stomp|跺脚 stretch|伸展 bend|弯曲 twist|拧 wiggle|扭动 tremble|颤抖 shiver|发抖 sweat|流汗 breathe|呼吸 blink|眨眼 stare|盯着 glare|瞪 glance|瞥 peek|偷看 sigh|叹气 yawn|打呵欠 snore|打呼噜 sneeze|打喷嚏`
+};
+
+/* 解析词库（自动去重） */
+const ALL_WORDS=[]; const WORD_MAP={};
+for (const key in RAW){
+  const bar = key.indexOf('|');
+  const emoji = key.slice(0,bar), name = key.slice(bar+1);
+  RAW[key].trim().split(/\s+/).forEach(tok=>{
+    const i = tok.indexOf('|');
+    if (i<=0) return;
+    const w = tok.slice(0,i), m = tok.slice(i+1);
+    if (!w || !m || /[?]/.test(w)) return;
+    if (WORD_MAP[w]) return;
+    const o = {w:w, m:m, topic:name, emoji:emoji};
+    WORD_MAP[w]=o; ALL_WORDS.push(o);
+  });
+}
+
+/* ================= 语法课程（22课×10题，覆盖小学至初一前全部语法） ================= */
+const GRAMMAR = [
+ {t:"be 动词：am / is / are", e:"🧸", body:
+   "<p>be 动词像三个小兄弟，各有各的朋友：</p><div class='rule-box'>"
+   +"<b>I</b>（我）→ am　→ I <b>am</b> a student.<br>"
+   +"<b>he / she / it</b>（他/她/它）→ is　→ She <b>is</b> my sister.<br>"
+   +"<b>you / we / they</b>（你/我们/他们）→ are　→ They <b>are</b> my friends.</div>"
+   +"<p>口诀：我用 am，你用 are，is 跟着他她它；两个人以上都用 are。</p>",
+  q:[{q:"I ___ a student.",o:["am","is","are"],a:0},
+     {q:"She ___ my mother.",o:["am","is","are"],a:1},
+     {q:"They ___ my friends.",o:["am","is","are"],a:2},
+     {q:"He ___ ten years old.",o:["am","is","are"],a:1},
+     {q:"We ___ in the classroom.",o:["am","is","are"],a:2},
+     {q:"You ___ my best friend.",o:["am","is","are"],a:2},
+     {q:"The cat ___ on the bed.",o:["am","is","are"],a:1},
+     {q:"Tom and I ___ good friends.",o:["am","is","are"],a:2},
+     {q:"My brother ___ a doctor.",o:["am","is","are"],a:1},
+     {q:"I ___ happy today.",o:["am","is","are"],a:0}]},
+ {t:"人称代词：我、你、他、她", e:"🙋", body:
+   "<p>用来代替人的词：I(我) you(你) he(他) she(她) it(它) we(我们) they(他们)。</p>"
+   +"<div class='rule-box'>男的他用 <b>he</b>，女的她用 <b>she</b>，东西动物用 <b>it</b>。<br>"
+   +"两个以上的人，就用 <b>we</b>（我们）或 <b>they</b>（他们）。</div>",
+  q:[{q:"My mother is a doctor. ___ is kind.",o:["He","She","It"],a:1},
+     {q:"Tom is a boy. ___ is ten years old.",o:["She","He","It"],a:1},
+     {q:"My dad and I are happy. ___ are happy.",o:["They","We","You"],a:1},
+     {q:"The dog is cute. ___ has a long tail.",o:["He","She","It"],a:2},
+     {q:"My sister and I love reading. ___ read every day.",o:["They","We","You"],a:1},
+     {q:"Look at the birds! ___ can fly.",o:["We","They","It"],a:1},
+     {q:"Hello! ___ am your new teacher.",o:["I","You","He"],a:0},
+     {q:"These books are new. ___ are for you.",o:["It","They","We"],a:1},
+     {q:"Mary is my friend. ___ is nine.",o:["He","She","It"],a:1},
+     {q:"My father is tall. ___ likes sports.",o:["She","He","It"],a:1}]},
+ {t:"物主代词：我的、你的、他的", e:"🎒", body:
+   "<p>表示「谁的」：my(我的) your(你的) his(他的) her(她的) its(它的) our(我们的) their(他们的)。</p>"
+   +"<div class='rule-box'>后面一定要跟东西：my <b>book</b>, her <b>bag</b>, their <b>school</b></div>",
+  q:[{q:"This is ___ book.（我的）",o:["my","me","I"],a:0},
+     {q:"___ hair is long.（她的）",o:["She","Hers","Her"],a:2},
+     {q:"We love ___ school.（我们的）",o:["we","our","us"],a:1},
+     {q:"Is this ___ bag?（你的）",o:["you","your","yours"],a:1},
+     {q:"The dog wags ___ tail.（它的）",o:["it","its","it's"],a:1},
+     {q:"___ name is Tom.（他的）",o:["He","Him","His"],a:2},
+     {q:"They clean ___ room every day.（他们的）",o:["they","them","their"],a:2},
+     {q:"I do ___ homework after dinner.（我的）",o:["my","me","I"],a:0},
+     {q:"This is ___ pencil.（她的）",o:["she","her","hers"],a:1},
+     {q:"___ classroom is big.（我们的）",o:["We","Our","Us"],a:1}]},
+ {t:"冠词：a / an / the", e:"🍎", body:
+   "<p>都是「一个」的意思，但要看后面的单词：</p>"
+   +"<div class='rule-box'>发音以 <b>a e i o u</b> 开头 → 用 <b>an</b>：an apple, an egg, an orange<br>"
+   +"其他开头的 → 用 <b>a</b>：a cat, a book, a dog<br>"
+   +"<b>the</b> 表示特指或独一无二：the sun, the moon, the book on the desk</div>",
+  q:[{q:"I eat ___ apple every day.",o:["a","an","the"],a:1},
+     {q:"I have ___ cat.",o:["a","an","the"],a:0},
+     {q:"___ sun is bright.",o:["A","An","The"],a:2},
+     {q:"She has ___ orange bag.",o:["a","an","the"],a:1},
+     {q:"I see ___ bird in the tree.",o:["a","an","the"],a:0},
+     {q:"___ moon is round tonight.",o:["A","An","The"],a:2},
+     {q:"He is ___ honest boy.",o:["a","an","the"],a:1},
+     {q:"I want ___ ice cream.",o:["a","an","the"],a:1},
+     {q:"There is ___ zoo in our city.",o:["a","an","the"],a:0},
+     {q:"Please close ___ door.（就是这扇门）",o:["a","an","the"],a:2}]},
+ {t:"名词复数：变成好多好多", e:"🐶", body:
+   "<p>一个东西用单数，两个以上要变复数：</p>"
+   +"<div class='rule-box'>一般加 <b>s</b>：dog → dog<b>s</b><br>"
+   +"以 s / x / ch / sh 结尾加 <b>es</b>：box → box<b>es</b>, bus → bus<b>es</b><br>"
+   +"不规则变化：man→men, woman→women, child→children, foot→feet, tooth→teeth</div>",
+  q:[{q:"I have two ___.（狗）",o:["dogs","doges","dog"],a:0},
+     {q:"There are three ___.（盒子）",o:["boxs","boxes","box"],a:1},
+     {q:"One man, two ___.",o:["mans","men","mens"],a:1},
+     {q:"I brush my ___ every night.（牙）",o:["tooths","teeth","toothes"],a:1},
+     {q:"My ___ hurt after running.（脚）",o:["feets","foot","feet"],a:2},
+     {q:"There are many ___ in the park.（孩子）",o:["children","childs","childrens"],a:0},
+     {q:"Two ___ are singing.（女人）",o:["womans","women","womens"],a:1},
+     {q:"I can see five ___.（公交车）",o:["bus","buss","buses"],a:2},
+     {q:"She has three ___.（兄弟）",o:["brother","brothers","brotheres"],a:1},
+     {q:"Look at those ___.（蝴蝶）",o:["butterflys","butterflies","butterflyes"],a:1}]},
+ {t:"一般现在时：他她它 + 动词加 s", e:"⚽", body:
+   "<p>说「他/她/它」经常做的动作时，动词后面要加 s：</p>"
+   +"<div class='rule-box'>I play football. → He <b>plays</b> football.<br>"
+   +"I go to school. → She <b>goes</b> to school.<br>"
+   +"have 变 <b>has</b>：It <b>has</b> a long tail.</div>"
+   +"<p>口诀：三单（他她它）动词加 s，go 变 goes，have 变 has。</p>",
+  q:[{q:"He ___ football every day.",o:["play","plays","playing"],a:1},
+     {q:"She ___ to school by bus.",o:["go","goes","gos"],a:1},
+     {q:"The cat ___ a long tail.",o:["have","haves","has"],a:2},
+     {q:"My mother ___ dinner for us.",o:["cook","cooks","cooking"],a:1},
+     {q:"Tom ___ his homework every day.",o:["do","does","doing"],a:1},
+     {q:"The bird ___ in the sky.",o:["fly","flys","flies"],a:2},
+     {q:"She ___ TV in the evening.",o:["watch","watchs","watches"],a:2},
+     {q:"He ___ milk every morning.",o:["drink","drinks","drinking"],a:1},
+     {q:"My sister ___ a bike to school.",o:["ride","rides","riding"],a:1},
+     {q:"The shop ___ at nine o'clock.",o:["open","opens","opening"],a:1}]},
+ {t:"There be 句型：有……", e:"🏠", body:
+   "<p>说「某处有某物」用 There is / There are：</p>"
+   +"<div class='rule-box'>一个（单数）→ There <b>is</b> a book on the desk.<br>"
+   +"多个（复数）→ There <b>are</b> two cats under the tree.<br>"
+   +"一单一复在一起，跟最近的：There <b>is</b> a pen and two books.</div>",
+  q:[{q:"There ___ a book on the desk.",o:["is","are","am"],a:0},
+     {q:"There ___ two cats in the room.",o:["is","are","am"],a:1},
+     {q:"There ___ a pen and two books on it.",o:["is","are","am"],a:0},
+     {q:"There ___ many stars in the sky.",o:["is","are","am"],a:1},
+     {q:"There ___ an apple on the table.",o:["is","are","am"],a:0},
+     {q:"___ there a bank near here?",o:["Is","Are","Do"],a:0},
+     {q:"There ___ some milk in the glass.",o:["is","are","am"],a:0},
+     {q:"There ___ five birds in the tree.",o:["is","are","am"],a:1},
+     {q:"There ___ a big tree behind the house.",o:["is","are","am"],a:0},
+     {q:"There ___ no water in the bottle.",o:["is","are","am"],a:0}]},
+ {t:"一般疑问句：Do 和 Does", e:"❓", body:
+   "<p>问别人「你/他 喜不喜欢……」时开头要用助动词：</p>"
+   +"<div class='rule-box'>你/你们/我们 → <b>Do</b> you like apples?<br>"
+   +"他/她/它 → <b>Does</b> he like apples?（后面动词不再加 s！）</div>"
+   +"<p>回答：Yes, I do. / No, she doesn't.</p>",
+  q:[{q:"___ you like apples?",o:["Do","Does","Is"],a:0},
+     {q:"___ she like milk?",o:["Do","Does","Are"],a:1},
+     {q:"___ he play basketball?",o:["Does","Do","Is"],a:0},
+     {q:"___ they go to school by bus?",o:["Do","Does","Are"],a:0},
+     {q:"___ your father read newspapers?",o:["Do","Does","Is"],a:1},
+     {q:"___ you have a pet?",o:["Do","Does","Are"],a:0},
+     {q:"___ it rain a lot here?",o:["Do","Does","Is"],a:1},
+     {q:"___ your friends like football?",o:["Do","Does","Is"],a:0},
+     {q:"___ Mary sing well?",o:["Do","Does","Are"],a:1},
+     {q:"___ we need more time?",o:["Do","Does","Are"],a:0}]},
+ {t:"否定句：don't / doesn't / isn't", e:"🚫", body:
+   "<p>说「不……」要在动词前加否定词：</p>"
+   +"<div class='rule-box'>be 动词后加 not：He <b>isn't</b> tall. They <b>aren't</b> here.<br>"
+   +"我/你/我们/他们 → <b>don't</b>：I <b>don't</b> like fish.<br>"
+   +"他/她/它 → <b>doesn't</b>：He <b>doesn't</b> have a car.（动词用原形！）</div>",
+  q:[{q:"I ___ like fish.",o:["don't","doesn't","isn't"],a:0},
+     {q:"He ___ have a car.",o:["don't","doesn't","isn't"],a:1},
+     {q:"They ___ my friends.",o:["aren't","don't","doesn't"],a:0},
+     {q:"She ___ go to school on Sunday.",o:["don't","doesn't","isn't"],a:1},
+     {q:"I ___ a teacher.",o:["am not","isn't","don't"],a:0},
+     {q:"It ___ cold today.",o:["isn't","don't","doesn't"],a:0},
+     {q:"We ___ watch TV in the morning.",o:["don't","doesn't","aren't"],a:0},
+     {q:"Tom ___ eat meat.",o:["don't","doesn't","isn't"],a:1},
+     {q:"You ___ wrong this time.",o:["aren't","isn't","don't"],a:0},
+     {q:"My cat ___ sleep all day.",o:["don't","doesn't","aren't"],a:1}]},
+ {t:"特殊疑问词：what / where / when…", e:"🔍", body:
+   "<p>问具体信息用特殊疑问词开头：</p>"
+   +"<div class='rule-box'><b>what</b> 什么　<b>who</b> 谁　<b>where</b> 哪里<br>"
+   +"<b>when</b> 什么时候　<b>why</b> 为什么　<b>how</b> 怎样<br>"
+   +"<b>how many</b> 多少个（可数）　<b>how much</b> 多少（不可数/多少钱）　<b>whose</b> 谁的</div>",
+  q:[{q:"___ is your name?",o:["What","Where","When"],a:0},
+     {q:"___ do you live?",o:["What","Where","Why"],a:1},
+     {q:"___ apples do you have?",o:["How much","How many","What"],a:1},
+     {q:"___ is your birthday?",o:["What","When","Who"],a:1},
+     {q:"\"___ is that boy?\" \"He is my brother.\"",o:["Who","What","Where"],a:0},
+     {q:"___ are you late? \"Because I got up late.\"",o:["What","How","Why"],a:2},
+     {q:"___ do you go to school? \"By bus.\"",o:["What","How","Where"],a:1},
+     {q:"___ is this T-shirt? \"Fifty yuan.\"",o:["How many","How much","How old"],a:1},
+     {q:"___ bag is this? \"It's mine.\"",o:["Who","Whose","Which"],a:1},
+     {q:"___ is the weather today?",o:["How","What time","Which"],a:0}]},
+ {t:"时间介词：in / on / at", e:"⏰", body:
+   "<p>说「什么时候」要用不同的介词：</p>"
+   +"<div class='rule-box'><b>at</b> + 时刻：at seven, at noon<br>"
+   +"<b>on</b> + 具体某天：on Monday, on May 1st<br>"
+   +"<b>in</b> + 月/年/季节/早晚：in May, in 2026, in the morning</div>",
+  q:[{q:"I get up ___ seven.",o:["at","on","in"],a:0},
+     {q:"We have English ___ Monday.",o:["at","on","in"],a:1},
+     {q:"My birthday is ___ May.",o:["at","on","in"],a:2},
+     {q:"School starts ___ 8 o'clock.",o:["at","on","in"],a:0},
+     {q:"We don't go to school ___ Sunday.",o:["at","on","in"],a:1},
+     {q:"It often rains ___ summer.",o:["at","on","in"],a:2},
+     {q:"I was born ___ 2016.",o:["at","on","in"],a:2},
+     {q:"The party is ___ June 1st.",o:["at","on","in"],a:1},
+     {q:"He watches TV ___ the evening.",o:["at","on","in"],a:2},
+     {q:"Let's meet ___ noon.",o:["at","on","in"],a:0}]},
+ {t:"方位介词：in / on / under…", e:"📦", body:
+   "<p>说东西的「位置」用介词：</p>"
+   +"<div class='rule-box'><b>in</b> 在里面　<b>on</b> 在上面　<b>under</b> 在下面<br>"
+   +"<b>behind</b> 在后面　<b>beside</b> 在旁边　<b>near</b> 在附近<br>"
+   +"<b>between</b> 在两者之间　<b>in front of</b> 在前面</div>",
+  q:[{q:"The cat is ___ the box.（箱子里面）",o:["in","on","under"],a:0},
+     {q:"The cat is ___ the door.（门后面）",o:["behind","on","in"],a:0},
+     {q:"The bank is ___ the school and the park.",o:["between","in","under"],a:0},
+     {q:"The book is ___ the desk.（桌面上面）",o:["in","on","under"],a:1},
+     {q:"The ball is ___ the chair.（椅子下面）",o:["in","on","under"],a:2},
+     {q:"The bus stop is ___ my home.（家附近）",o:["near","on","under"],a:0},
+     {q:"Tom sits ___ me.（我旁边）",o:["behind","beside","between"],a:1},
+     {q:"There is a tree ___ the house.（房子前面）",o:["in front of","behind","between"],a:0},
+     {q:"The picture is ___ the wall.（墙上面）",o:["in","on","under"],a:1},
+     {q:"My shoes are ___ the bed.（床下面）",o:["in","on","under"],a:2}]},
+ {t:"现在进行时：正在做……", e:"🎨", body:
+   "<p>说「正在做什么」用 be + 动词ing：</p>"
+   +"<div class='rule-box'>I <b>am reading</b>.　She <b>is singing</b>.　They <b>are playing</b>.<br>"
+   +"标志词：<b>now</b>, <b>Look!</b>, <b>Listen!</b><br>"
+   +"变化：run→run<b>n</b>ing（双写），make→mak<b>ing</b>（去e）</div>",
+  q:[{q:"Look! The boys ___ football.",o:["are playing","play","plays"],a:0},
+     {q:"She is ___ a book now.",o:["read","reads","reading"],a:2},
+     {q:"The rabbit is ___ fast.",o:["run","runs","running"],a:2},
+     {q:"I ___ doing my homework.",o:["am","is","are"],a:0},
+     {q:"They ___ watching TV now.",o:["am","is","are"],a:2},
+     {q:"Listen! Someone ___ in the room.",o:["is singing","sing","sings"],a:0},
+     {q:"The baby ___ crying.",o:["am","is","are"],a:1},
+     {q:"He is ___ a picture now.（画）",o:["draw","draws","drawing"],a:2},
+     {q:"We are ___ a kite in the park.（放）",o:["fly","flies","flying"],a:2},
+     {q:"It is ___ now.（下雨）",o:["rain","rains","raining"],a:2}]},
+ {t:"一般过去时：昨天的事", e:"🕰️", body:
+   "<p>说「过去发生的事」动词要变过去式：</p>"
+   +"<div class='rule-box'>be 动词：am/is → <b>was</b>，are → <b>were</b><br>"
+   +"规则动词加 <b>ed</b>：play→play<b>ed</b>, watch→watch<b>ed</b><br>"
+   +"不规则：go→<b>went</b>, eat→<b>ate</b>, see→<b>saw</b>, have→<b>had</b></div>"
+   +"<p>标志词：yesterday, last night, last week</p>",
+  q:[{q:"I ___ at home yesterday.",o:["am","was","were"],a:1},
+     {q:"They ___ happy last night.",o:["was","are","were"],a:2},
+     {q:"She ___ to the park yesterday.",o:["goes","go","went"],a:2},
+     {q:"He ___ football last Sunday.",o:["plays","played","play"],a:1},
+     {q:"We ___ a film last week.（看）",o:["see","saw","seen"],a:1},
+     {q:"I ___ my homework yesterday evening.",o:["do","did","does"],a:1},
+     {q:"She ___ a cake for me.（做）",o:["make","makes","made"],a:2},
+     {q:"They ___ in Beijing last year.（住）",o:["live","lived","lives"],a:1},
+     {q:"I ___ up at six this morning.（起床）",o:["get","got","gets"],a:1},
+     {q:"He ___ me a gift yesterday.（给）",o:["give","gave","gives"],a:1}]},
+ {t:"一般将来时：将要做什么", e:"🚀", body:
+   "<p>说「将来要做的事」用 will 或 be going to：</p>"
+   +"<div class='rule-box'>I <b>will visit</b> my grandma tomorrow.<br>"
+   +"It <b>is going to rain</b> tomorrow.<br>"
+   +"后面都用动词原形！标志词：tomorrow, next week</div>",
+  q:[{q:"I ___ visit my grandma tomorrow.",o:["will","am","did"],a:0},
+     {q:"It ___ rain tomorrow.",o:["is going to","goes to","went to"],a:0},
+     {q:"We are going to ___ a movie.",o:["watched","watch","watching"],a:1},
+     {q:"She will ___ twelve next year.（be）",o:["is","are","be"],a:2},
+     {q:"They ___ going to play football.",o:["am","is","are"],a:2},
+     {q:"Look at the clouds! It ___ rain soon.",o:["will","did","was"],a:0},
+     {q:"We will ___ to Beijing next month.（飞）",o:["fly","flies","flying"],a:0},
+     {q:"He is going to ___ his bike.（修理）",o:["fix","fixed","fixes"],a:0},
+     {q:"I ___ going to visit the zoo this weekend.",o:["am","is","are"],a:0},
+     {q:"Tomorrow ___ be Sunday.",o:["will","did","was"],a:0}]},
+ {t:"情态动词：can / must / should", e:"💪", body:
+   "<p>情态动词后面跟动词原形：</p>"
+   +"<div class='rule-box'><b>can</b> 会、能：Birds <b>can fly</b>.<br>"
+   +"<b>must</b> 必须：You <b>must finish</b> your homework.<br>"
+   +"<b>should</b> 应该：You <b>should brush</b> your teeth every day.<br>"
+   +"否定：can't 不会，mustn't 千万不要</div>",
+  q:[{q:"Birds ___ fly.",o:["can","must","should"],a:0},
+     {q:"You ___ brush your teeth every day.",o:["should","can","am"],a:0},
+     {q:"___ I help you?",o:["Can","Must","Should"],a:0},
+     {q:"You ___ finish your homework before playing.",o:["must","can","may"],a:0},
+     {q:"Fish ___ swim very well.",o:["can","must","should"],a:0},
+     {q:"It's late. You ___ go to bed now.",o:["must","can","may"],a:0},
+     {q:"You look tired. You ___ have a rest.",o:["should","can","must"],a:0},
+     {q:"I can run fast, but I ___ swim.",o:["can","can't","must"],a:1},
+     {q:"___ you open the window? It's hot.",o:["Could","Must","Should"],a:0},
+     {q:"We ___ be quiet in the library.",o:["must","can","may"],a:0}]},
+ {t:"比较级和最高级", e:"📊", body:
+   "<p>比一比谁更……、谁最……：</p>"
+   +"<div class='rule-box'>短的词加 <b>er / est</b>：tall → tall<b>er</b> → tall<b>est</b><br>"
+   +"双写：big → big<b>ger</b> → big<b>gest</b><br>"
+   +"长的词用 more / most：more interesting, most beautiful<br>"
+   +"比较级配 <b>than</b>：He is taller than me.</div>",
+  q:[{q:"Tom is ___ than Mike.",o:["tall","taller","tallest"],a:1},
+     {q:"An elephant is the ___ animal.",o:["bigger","biggest","big"],a:1},
+     {q:"This book is ___ than that one.",o:["interesting","more interesting","most interesting"],a:1},
+     {q:"She is the ___ girl in our class.（漂亮）",o:["pretty","prettier","prettiest"],a:2},
+     {q:"My bag is ___ than yours.（重）",o:["heavy","heavier","heaviest"],a:1},
+     {q:"Winter is ___ than autumn.（冷）",o:["cold","colder","coldest"],a:1},
+     {q:"He runs ___ than me.（快）",o:["fast","faster","fastest"],a:1},
+     {q:"This is the ___ movie I know.（好）",o:["good","better","best"],a:2},
+     {q:"Today is ___ than yesterday.（热）",o:["hot","hotter","hottest"],a:1},
+     {q:"She sings ___ beautifully than me.",o:["much","more","most"],a:1}]},
+ {t:"频度副词：总是、经常、有时", e:"📅", body:
+   "<p>表示「做某事的频率」：</p>"
+   +"<div class='rule-box'>always(总是100%) > usually(通常) > often(经常) > sometimes(有时) > never(从不0%)</div>"
+   +"<p>位置：放在实义动词<b>前面</b>（I often play），放在 be 动词<b>后面</b>（She is never late）。</p>",
+  q:[{q:"I ___ get up at six.",o:["usually","yesterday","tomorrow"],a:0},
+     {q:"She is ___ late for school.",o:["every day","never","last week"],a:1},
+     {q:"He ___ plays games after school.",o:["yesterday","tomorrow","often"],a:2},
+     {q:"We ___ go swimming on Sundays.（有时）",o:["sometimes","never","yesterday"],a:0},
+     {q:"My father ___ drinks coffee in the morning.（总是）",o:["always","never","last night"],a:0},
+     {q:"I ___ eat candy.（从不）",o:["always","never","usually"],a:1},
+     {q:"___ I walk to school.（有时）",o:["Sometime","Sometimes","Some time"],a:1},
+     {q:"They ___ visit their grandparents.（通常）",o:["usually","never","tomorrow"],a:0},
+     {q:"She is ___ happy.（总是）",o:["always","never","yet"],a:0},
+     {q:"He ___ helps his mother.（经常）",o:["often","never","tomorrow"],a:0}]},
+ {t:"连词：and / but / or / so", e:"🔗", body:
+   "<p>把两句话连起来：</p>"
+   +"<div class='rule-box'><b>and</b> 和（并列）：I like apples <b>and</b> bananas.<br>"
+   +"<b>but</b> 但是（转折）：He is short <b>but</b> strong.<br>"
+   +"<b>or</b> 或者：Do you want tea <b>or</b> coffee?<br>"
+   +"<b>so</b> 所以：It was late, <b>so</b> I went to bed.</div>",
+  q:[{q:"I like apples ___ bananas.",o:["but","and","so"],a:1},
+     {q:"He is short ___ strong.",o:["and","or","but"],a:2},
+     {q:"It was late, ___ I went to bed.",o:["but","so","or"],a:1},
+     {q:"Do you want tea ___ coffee?",o:["and","but","or"],a:2},
+     {q:"I was hungry, ___ I ate two hamburgers.",o:["but","so","or"],a:1},
+     {q:"She is young ___ very smart.",o:["but","or","so"],a:0},
+     {q:"We have Chinese, math ___ English today.",o:["but","and","or"],a:1},
+     {q:"Is it a dog ___ a cat?",o:["and","but","or"],a:2},
+     {q:"I like summer ___ it's too hot.",o:["and","but","or"],a:1},
+     {q:"Hurry up, ___ we'll be late.",o:["and","but","or"],a:2}]},
+ {t:"some / any 和不可数名词", e:"🥛", body:
+   "<p><b>some</b> 用于肯定句，<b>any</b> 用于否定句和疑问句：</p>"
+   +"<div class='rule-box'>I have <b>some</b> books.　Do you have <b>any</b> questions?<br>"
+   +"不可数名词没有复数：water, milk, bread, rice<br>"
+   +"问多少：How <b>many</b> books?（可数）/ How <b>much</b> water?（不可数）</div>",
+  q:[{q:"There is ___ milk in the glass.",o:["some","any","many"],a:0},
+     {q:"Do you have ___ questions?",o:["some","any","much"],a:1},
+     {q:"I would like ___ water.",o:["a","some","many"],a:1},
+     {q:"I don't have ___ money.",o:["some","any","much"],a:1},
+     {q:"There are ___ eggs in the fridge.",o:["some","any","much"],a:0},
+     {q:"Is there ___ juice left?",o:["some","any","many"],a:1},
+     {q:"How ___ books do you have?",o:["many","much","old"],a:0},
+     {q:"How ___ is the T-shirt?",o:["many","much","about"],a:1},
+     {q:"Would you like ___ tea?（客气请求也用 some）",o:["some","any","many"],a:0},
+     {q:"I can't see ___ birds in the sky.",o:["some","any","much"],a:1}]},
+ {t:"祈使句：请……、不要……", e:"📣", body:
+   "<p>表示请求或命令，直接用动词开头：</p>"
+   +"<div class='rule-box'><b>Open</b> the door, please. 请开门。<br>"
+   +"<b>Listen</b> to me! 听我说！<br>"
+   +"否定在前面加 <b>Don't</b>：<b>Don't</b> be late! 别迟到！</div>",
+  q:[{q:"___ the door, please.",o:["Open","Opens","Opening"],a:0},
+     {q:"___ be late for school!",o:["Don't","Doesn't","Not"],a:0},
+     {q:"___ me your book, please.",o:["Give","Gives","Giving"],a:0},
+     {q:"___ down and have a rest.",o:["Sit","Sits","Sitting"],a:0},
+     {q:"___ play football in the street!",o:["Don't","Doesn't","Please not"],a:0},
+     {q:"___ your hands before meals.（洗）",o:["Wash","Washes","Washing"],a:0},
+     {q:"___ to me, please.（听）",o:["Listen","Listens","Listening"],a:0},
+     {q:"Don't ___ in the classroom.（跑）",o:["run","runs","running"],a:0},
+     {q:"___ me at the school gate.（等）",o:["Wait","Waits","Waiting"],a:0},
+     {q:"___ quiet, please!（保持）",o:["Be","Is","Being"],a:0}]},
+ {t:"名词所有格：……的", e:"🏷️", body:
+   "<p>表示「谁的」可以在人名后加 <b>'s</b>：</p>"
+   +"<div class='rule-box'>Tom's bag = 汤姆的书包<br>"
+   +"my father's car = 我爸爸的车<br>"
+   +"以 s 结尾的复数只加 '：the students' books</div>",
+  q:[{q:"This is ___ bag.",o:["Tom","Tom's","Toms"],a:1},
+     {q:"It is my ___ car.",o:["father","father's","fathers"],a:1},
+     {q:"We are in ___ classroom.",o:["Lucy","Lucy's","Lucys"],a:1},
+     {q:"The ___ legs are short.（桌子的）",o:["table","table's","tables"],a:1},
+     {q:"These are the ___ books.（孩子们的）",o:["children's","childrens'","children"],a:0},
+     {q:"This is ___ bike.（我姐姐的）",o:["my sister","my sister's","my sisters"],a:1},
+     {q:"The ___ tail is long.（猴子的）",o:["monkey","monkey's","monkeys"],a:1},
+     {q:"We visited ___ home.（我朋友的）",o:["my friend","my friend's","my friends"],a:1},
+     {q:"That is the ___ office.（老师们的 teachers）",o:["teacher's","teachers'","teachers"],a:1},
+     {q:"___ school is near the park.（杰克的）",o:["Jack","Jack's","Jacks"],a:1}]}
+];
+
+/* ================= 拼读规律课程（15课×10题，覆盖初一前字母组合发音） ================= */
+const PHONICS = [
+ {t:"五个短元音 a e i o u", e:"🐱", body:
+   "<p>单词很短、元音后面直接跟辅音时，元音字母发「短音」：</p>"
+   +"<div class='rule-box'>a → /æ/（啊）：c<b>a</b>t, b<b>a</b>g<br>"
+   +"e → /e/（诶）：b<b>e</b>d, t<b>e</b>n<br>"
+   +"i → /ɪ/（短衣）：p<b>i</b>g, s<b>i</b>x<br>"
+   +"o → /ɒ/（哦）：h<b>o</b>t, b<b>o</b>x<br>"
+   +"u → /ʌ/（阿）：c<b>u</b>p, b<b>u</b>s</div>",
+  q:[{q:"cat 中的 a 发什么音？",sp:"cat",o:["短音 /æ/（啊）","长音 /eɪ/（诶衣）","不发音"],a:0},
+     {q:"bed 中的 e 发什么音？",sp:"bed",o:["长音 /iː/","短音 /e/（诶）","不发音"],a:1},
+     {q:"pig 中的 i 发什么音？",sp:"pig",o:["长音 /aɪ/（爱）","短音 /ɪ/（短衣）","不发音"],a:1},
+     {q:"hot 中的 o 发什么音？",sp:"hot",o:["短音 /ɒ/（哦）","长音 /əʊ/（欧）","不发音"],a:0},
+     {q:"cup 中的 u 发什么音？",sp:"cup",o:["长音 /juː/（尤）","短音 /ʌ/（阿）","不发音"],a:1},
+     {q:"bag 中的 a 发什么音？",sp:"bag",o:["短音 /æ/（啊）","长音 /eɪ/（诶衣）","不发音"],a:0},
+     {q:"ten 中的 e 发什么音？",sp:"ten",o:["长音 /iː/","短音 /e/（诶）","不发音"],a:1},
+     {q:"six 中的 i 发什么音？",sp:"six",o:["短音 /ɪ/（短衣）","长音 /aɪ/（爱）","不发音"],a:0},
+     {q:"box 中的 o 发什么音？",sp:"box",o:["长音 /əʊ/（欧）","短音 /ɒ/（哦）","不发音"],a:1},
+     {q:"bus 中的 u 发什么音？",sp:"bus",o:["短音 /ʌ/（阿）","长音 /juː/（尤）","不发音"],a:0}]},
+ {t:"Magic E：沉默的 e 让元音变长", e:"🪄", body:
+   "<p>单词结尾有一个不发音的 e，它像魔法师一样让前面的元音发「长音」：</p>"
+   +"<div class='rule-box'>c<b>a</b>k<b>e</b> → a 发长音 /eɪ/（诶衣）<br>"
+   +"b<b>i</b>k<b>e</b> → i 发长音 /aɪ/（爱）<br>"
+   +"h<b>o</b>m<b>e</b> → o 发长音 /əʊ/（欧）<br>"
+   +"c<b>u</b>t<b>e</b> → u 发长音 /juː/（尤）</div>"
+   +"<p>对比记忆：cap（短）↔ cape（长）；bit（短）↔ bite（长）。</p>",
+  q:[{q:"cake 中的 a 发什么音？",sp:"cake",o:["短音 /æ/","长音 /eɪ/（诶衣）","不发音"],a:1},
+     {q:"bike 中的 i 发什么音？",sp:"bike",o:["短音 /ɪ/","长音 /aɪ/（爱）","不发音"],a:1},
+     {q:"home 中的 o 发什么音？",sp:"home",o:["短音 /ɒ/","长音 /əʊ/（欧）","不发音"],a:1},
+     {q:"cute 中的 u 发什么音？",sp:"cute",o:["短音 /ʌ/","长音 /juː/（尤）","不发音"],a:1},
+     {q:"下面哪个词的 a 发长音？",sp:"cape",o:["cap","cape","cat"],a:1},
+     {q:"下面哪个词的 i 发长音？",sp:"kite",o:["sit","big","kite"],a:2},
+     {q:"note 中的 o 发什么音？",sp:"note",o:["长音 /əʊ/（欧）","短音 /ɒ/（哦）","不发音"],a:0},
+     {q:"five 中的 i 发什么音？",sp:"five",o:["短音 /ɪ/","长音 /aɪ/（爱）","不发音"],a:1},
+     {q:"name 中的 a 发什么音？",sp:"name",o:["短音 /æ/","长音 /eɪ/（诶衣）","不发音"],a:1},
+     {q:"June 中的 u 发什么音？",sp:"June",o:["短音 /ʌ/","长音 /uː/（乌）","不发音"],a:1}]},
+ {t:"ch 的发音", e:"🐔", body:
+   "<p><b>ch</b> 大多发 /tʃ/（像「吃」）：</p>"
+   +"<div class='rule-box'>chair, cheese, chicken, lunch, China<br>"
+   +"少数来自其他语言的词发 /k/：school, Christmas</div>",
+  q:[{q:"chair 中的 ch 发什么音？",sp:"chair",o:["/tʃ/（吃）","/k/（克）","/ʃ/（嘘）"],a:0},
+     {q:"school 中的 ch 发什么音？",sp:"school",o:["/tʃ/（吃）","/k/（克）","/s/（斯）"],a:1},
+     {q:"cheese 中的 ch 发什么音？",sp:"cheese",o:["/k/（克）","/tʃ/（吃）","不发音"],a:1},
+     {q:"下面哪个词的 ch 发 /k/？",sp:"school",o:["child","lunch","school"],a:2},
+     {q:"lunch 中的 ch 发什么音？",sp:"lunch",o:["/k/（克）","/tʃ/（吃）","不发音"],a:1},
+     {q:"Christmas 中的 ch 发什么音？",sp:"Christmas",o:["/tʃ/（吃）","/k/（克）","不发音"],a:1},
+     {q:"chicken 中的 ch 发什么音？",sp:"chicken",o:["/tʃ/（吃）","/k/（克）","/ʃ/（嘘）"],a:0},
+     {q:"teacher 中的 ch 发什么音？",sp:"teacher",o:["/k/（克）","/tʃ/（吃）","不发音"],a:1},
+     {q:"下面哪个词的 ch 发 /tʃ/？",sp:"China",o:["school","China","Christmas"],a:1},
+     {q:"much 中的 ch 发什么音？",sp:"much",o:["/k/（克）","/ʃ/（嘘）","/tʃ/（吃）"],a:2}]},
+ {t:"sh 的发音", e:"🐑", body:
+   "<p><b>sh</b> 发 /ʃ/（像让人安静的「嘘～」）：</p>"
+   +"<div class='rule-box'>ship, shop, fish, sheep, wash, shoe, brush, dish</div>",
+  q:[{q:"ship 中的 sh 发什么音？",sp:"ship",o:["/s/（斯）","/ʃ/（嘘）","/tʃ/（吃）"],a:1},
+     {q:"fish 中的 sh 发什么音？",sp:"fish",o:["/ʃ/（嘘）","/k/（克）","不发音"],a:0},
+     {q:"sheep 中的 sh 发什么音？",sp:"sheep",o:["/ʃ/（嘘）","/tʃ/（吃）","/s/（斯）"],a:0},
+     {q:"下面哪个词里有 /ʃ/（嘘）的音？",sp:"brush",o:["school","brush","chair"],a:1},
+     {q:"wash 中的 sh 发什么音？",sp:"wash",o:["不发音","/ʃ/（嘘）","/tʃ/（吃）"],a:1},
+     {q:"shoe 中的 sh 发什么音？",sp:"shoe",o:["/s/（斯）","/ʃ/（嘘）","不发音"],a:1},
+     {q:"dish 中的 sh 发什么音？",sp:"dish",o:["/ʃ/（嘘）","/k/（克）","/s/（斯）"],a:0},
+     {q:"English 中的 sh 发什么音？",sp:"English",o:["/ʃ/（嘘）","/tʃ/（吃）","不发音"],a:0},
+     {q:"下面哪个词里没有 /ʃ/ 的音？",sp:"shop",o:["shop","ship","chair"],a:2},
+     {q:"finish 中的 sh 发什么音？",sp:"finish",o:["不发音","/ʃ/（嘘）","/k/（克）"],a:1}]},
+ {t:"th 的两种发音", e:"👅", body:
+   "<p><b>th</b> 要把舌尖轻轻放在上下牙之间！分两种：</p>"
+   +"<div class='rule-box'>清音 /θ/（只出气不带声）：think, three, thank, thirty, birthday<br>"
+   +"浊音 /ð/（要带声）：this, that, they, mother, father</div>",
+  q:[{q:"think 中的 th 发什么音？",sp:"think",o:["浊音 /ð/","清音 /θ/（咬舌）","/t/（特）"],a:1},
+     {q:"this 中的 th 发什么音？",sp:"this",o:["清音 /θ/","浊音 /ð/","/s/（斯）"],a:1},
+     {q:"mother 中的 th 发什么音？",sp:"mother",o:["清音 /θ/","浊音 /ð/","不发音"],a:1},
+     {q:"three 中的 th 发什么音？",sp:"three",o:["浊音 /ð/","清音 /θ/","/t/（特）"],a:1},
+     {q:"下面哪个词的 th 是清音 /θ/？",sp:"thank",o:["this","that","thank"],a:2},
+     {q:"birthday 中的 th 发什么音？",sp:"birthday",o:["浊音 /ð/","清音 /θ/","不发音"],a:1},
+     {q:"father 中的 th 发什么音？",sp:"father",o:["清音 /θ/","浊音 /ð/","/t/（特）"],a:1},
+     {q:"they 中的 th 发什么音？",sp:"they",o:["清音 /θ/","浊音 /ð/","不发音"],a:1},
+     {q:"thirty 中的 th 发什么音？",sp:"thirty",o:["浊音 /ð/","清音 /θ/","/f/"],a:1},
+     {q:"that 中的 th 发什么音？",sp:"that",o:["清音 /θ/","浊音 /ð/","/t/（特）"],a:1}]},
+ {t:"wh 和 ph 的发音", e:"📞", body:
+   "<p><b>wh</b> 大多发 /w/（乌）：what, where, white；个别词发 /h/：who, whose。</p>"
+   +"<p><b>ph</b> 发 /f/（夫）：phone, photo, elephant, dolphin。</p>",
+  q:[{q:"what 中的 wh 发什么音？",sp:"what",o:["/w/（乌）","/h/（喝）","/f/（夫）"],a:0},
+     {q:"who 中的 wh 发什么音？",sp:"who",o:["/w/（乌）","/h/（喝）","不发音"],a:1},
+     {q:"photo 中的 ph 发什么音？",sp:"photo",o:["/p/（普）","/f/（夫）","不发音"],a:1},
+     {q:"elephant 中的 ph 发什么音？",sp:"elephant",o:["/f/（夫）","/p/（普）","不发音"],a:0},
+     {q:"下面哪个词的 ph 发 /f/？",sp:"phone",o:["what","pig","phone"],a:2},
+     {q:"where 中的 wh 发什么音？",sp:"where",o:["/h/（喝）","/w/（乌）","不发音"],a:1},
+     {q:"whose 中的 wh 发什么音？",sp:"whose",o:["/w/（乌）","/h/（喝）","/s/（斯）"],a:1},
+     {q:"dolphin 中的 ph 发什么音？",sp:"dolphin",o:["/f/（夫）","/p/（普）","不发音"],a:0},
+     {q:"white 中的 wh 发什么音？",sp:"white",o:["/w/（乌）","/h/（喝）","/t/（特）"],a:0},
+     {q:"wheel 中的 wh 发什么音？",sp:"wheel",o:["/h/（喝）","不发音","/w/（乌）"],a:2}]},
+ {t:"ng 和 nk 的发音", e:"🔔", body:
+   "<p><b>ng</b> 发鼻音 /ŋ/（舌头往后缩的「嗯～」）：ring, king, sing, long</p>"
+   +"<p><b>nk</b> 发 /ŋk/：thank, bank, pink, drink</p>"
+   +"<p>特例：orange 里的 ng 发 /ndʒ/（恩奇）。</p>",
+  q:[{q:"sing 中的 ng 发什么音？",sp:"sing",o:["/ŋ/（嗯鼻音）","/ŋk/","/ndʒ/（恩奇）"],a:0},
+     {q:"thank 中的 nk 发什么音？",sp:"thank",o:["/ŋk/","/ŋ/（嗯鼻音）","不发音"],a:0},
+     {q:"king 中的 ng 发什么音？",sp:"king",o:["/ŋk/","/ndʒ/","/ŋ/（嗯鼻音）"],a:2},
+     {q:"bank 中的 nk 发什么音？",sp:"bank",o:["/ŋ/（嗯鼻音）","/ŋk/","/t/（特）"],a:1},
+     {q:"ring 中的 ng 发什么音？",sp:"ring",o:["/ŋk/","/ndʒ/","/ŋ/（嗯鼻音）"],a:2},
+     {q:"pink 中的 nk 发什么音？",sp:"pink",o:["/ŋk/","/ŋ/（嗯鼻音）","不发音"],a:0},
+     {q:"long 中的 ng 发什么音？",sp:"long",o:["/ŋ/（嗯鼻音）","/ŋk/","/ndʒ/（恩奇）"],a:0},
+     {q:"orange 中的 ng 发什么音？",sp:"orange",o:["/ŋ/（嗯鼻音）","/ŋk/","/ndʒ/（恩奇）"],a:2},
+     {q:"下面哪个词的 ng 发 /ŋ/？",sp:"song",o:["orange","song","strange"],a:1},
+     {q:"drink 中的 nk 发什么音？",sp:"drink",o:["/ŋk/","/ŋ/（嗯鼻音）","不发音"],a:0}]},
+ {t:"ck 和 qu 的发音", e:"🦆", body:
+   "<p><b>ck</b> 就是一个 /k/（克）：duck, black, clock, sock</p>"
+   +"<p><b>qu</b> 发 /kw/（快）：queen, quick, quite, quiet</p>",
+  q:[{q:"duck 中的 ck 发什么音？",sp:"duck",o:["/k/（克）","/tʃ/（吃）","不发音"],a:0},
+     {q:"queen 中的 qu 发什么音？",sp:"queen",o:["/k/（克）","/kw/（快）","/p/（普）"],a:1},
+     {q:"black 中的 ck 发什么音？",sp:"black",o:["不发音","/k/（克）","/tʃ/（吃）"],a:1},
+     {q:"quick 中的 qu 发什么音？",sp:"quick",o:["/k/（克）","/kw/（快）","/s/（斯）"],a:1},
+     {q:"clock 中的 ck 发什么音？",sp:"clock",o:["/k/（克）","/tʃ/（吃）","不发音"],a:0},
+     {q:"quite 中的 qu 发什么音？",sp:"quite",o:["/k/（克）","/s/（斯）","/kw/（快）"],a:2},
+     {q:"下面哪个词里有 ck 发 /k/？",sp:"sock",o:["nose","sock","door"],a:1},
+     {q:"question 中的 qu 发什么音？",sp:"question",o:["/kw/（快）","/k/（克）","不发音"],a:0},
+     {q:"quiet 中的 qu 发什么音？",sp:"quiet",o:["/kw/（快）","/k/（克）","/s/（斯）"],a:0},
+     {q:"sock 中的 ck 发什么音？",sp:"sock",o:["不发音","/k/（克）","/tʃ/（吃）"],a:1}]},
+ {t:"ar 和 or 的发音", e:"🚗", body:
+   "<p><b>ar</b> 发长音 /ɑː/（长「啊」）：car, park, farm, star</p>"
+   +"<p><b>or</b> 发 /ɔː/（长「哦」）：for, short, morning, horse</p>"
+   +"<p>特例：word, work 里的 or 发 /ɜː/（呃）。</p>",
+  q:[{q:"car 中的 ar 发什么音？",sp:"car",o:["短音 /æ/","长音 /ɑː/（啊）","不发音"],a:1},
+     {q:"short 中的 or 发什么音？",sp:"short",o:["/ɜː/（呃）","/ɔː/（长哦）","不发音"],a:1},
+     {q:"farm 中的 ar 发什么音？",sp:"farm",o:["长音 /ɑː/（啊）","短音 /æ/","不发音"],a:0},
+     {q:"horse 中的 or 发什么音？",sp:"horse",o:["/ɔː/（长哦）","/ɜː/（呃）","/ɑː/（啊）"],a:0},
+     {q:"park 中的 ar 发什么音？",sp:"park",o:["短音 /æ/","长音 /ɑː/（啊）","不发音"],a:1},
+     {q:"morning 中的 or 发什么音？",sp:"morning",o:["/ɜː/（呃）","/ɑː/（啊）","/ɔː/（长哦）"],a:2},
+     {q:"下面哪个词的 ar 发 /ɑː/？",sp:"star",o:["rat","care","star"],a:2},
+     {q:"word 中的 or 发什么音？",sp:"word",o:["/ɔː/（长哦）","/ɜː/（呃）","/ɑː/（啊）"],a:1},
+     {q:"star 中的 ar 发什么音？",sp:"star",o:["长音 /ɑː/（啊）","短音 /æ/","不发音"],a:0},
+     {q:"for 中的 or 发什么音？",sp:"for",o:["/ɜː/（呃）","不发音","/ɔː/（长哦）"],a:2}]},
+ {t:"er / ir / ur 的发音", e:"🩺", body:
+   "<p>三个组合发同一个音 /ɜː/（像「呃～」）：</p>"
+   +"<div class='rule-box'><b>er</b>：her, teacher, water（词尾常轻读）<br>"
+   +"<b>ir</b>：bird, girl, thirty<br>"
+   +"<b>ur</b>：nurse, turn, purple</div>",
+  q:[{q:"teacher 结尾的 er 发什么音？",sp:"teacher",o:["/ɜː/（呃）","/eə/（诶尔）","不发音"],a:0},
+     {q:"bird 中的 ir 发什么音？",sp:"bird",o:["长音 /iː/","/ɜː/（呃）","不发音"],a:1},
+     {q:"nurse 中的 ur 发什么音？",sp:"nurse",o:["/ɜː/（呃）","/ʊə/","不发音"],a:0},
+     {q:"girl 中的 ir 发什么音？",sp:"girl",o:["/ɜː/（呃）","长音 /iː/","/aɪ/（爱）"],a:0},
+     {q:"her 中的 er 发什么音？",sp:"her",o:["长音 /iː/","不发音","/ɜː/（呃）"],a:2},
+     {q:"turn 中的 ur 发什么音？",sp:"turn",o:["/ɜː/（呃）","/juː/（尤）","/ʌ/（阿）"],a:0},
+     {q:"下面哪个词的 ir 发 /ɜː/？",sp:"thirty",o:["fire","thirty","iron"],a:1},
+     {q:"water 结尾的 er 发什么音？",sp:"water",o:["不发音","/ɜː/（呃）","/eə/（诶尔）"],a:1},
+     {q:"thirty 中的 ir 发什么音？",sp:"thirty",o:["/ɜː/（呃）","长音 /iː/","/aɪ/（爱）"],a:0},
+     {q:"purple 中的 ur 发什么音？",sp:"purple",o:["/ʊə/","/ɜː/（呃）","不发音"],a:1}]},
+ {t:"ai ay ee ea 的发音", e:"☔", body:
+   "<p><b>ai / ay</b> 发 /eɪ/（诶衣）：rain, train, day, play</p>"
+   +"<p><b>ee / ea</b> 发长音 /iː/（长衣）：see, green, tea, eat</p>"
+   +"<p>特例：head, bread 里的 ea 发短音 /e/。</p>",
+  q:[{q:"rain 中的 ai 发什么音？",sp:"rain",o:["/eɪ/（诶衣）","/ɑː/（啊）","不发音"],a:0},
+     {q:"day 中的 ay 发什么音？",sp:"day",o:["/aɪ/（爱）","/eɪ/（诶衣）","不发音"],a:1},
+     {q:"see 中的 ee 发什么音？",sp:"see",o:["短音 /ɪ/","长音 /iː/（衣）","不发音"],a:1},
+     {q:"tea 中的 ea 发什么音？",sp:"tea",o:["长音 /iː/（衣）","短音 /e/","不发音"],a:0},
+     {q:"play 中的 ay 发什么音？",sp:"play",o:["/eɪ/（诶衣）","/aɪ/（爱）","/ɑː/（啊）"],a:0},
+     {q:"eat 中的 ea 发什么音？",sp:"eat",o:["短音 /e/","长音 /iː/（衣）","不发音"],a:1},
+     {q:"下面哪个词的 ai 发 /eɪ/？",sp:"train",o:["said","train","apple"],a:1},
+     {q:"head 中的 ea 发什么音？",sp:"head",o:["长音 /iː/","短音 /e/（诶）","不发音"],a:1},
+     {q:"green 中的 ee 发什么音？",sp:"green",o:["短音 /ɪ/","长音 /iː/（衣）","不发音"],a:1},
+     {q:"train 中的 ai 发什么音？",sp:"train",o:["/eɪ/（诶衣）","不发音","/ɑː/（啊）"],a:0}]},
+ {t:"oa ow oo 的发音", e:"🐮", body:
+   "<p><b>oa</b> 发 /əʊ/（欧）：boat, road, coat</p>"
+   +"<p><b>ow</b> 两种音：/əʊ/（欧）snow, window；/aʊ/（澳）cow, down</p>"
+   +"<p><b>oo</b> 两种音：长 /uː/（乌）food, moon, zoo；短 /ʊ/ book, good, look</p>",
+  q:[{q:"boat 中的 oa 发什么音？",sp:"boat",o:["/əʊ/（欧）","/ɑː/（啊）","不发音"],a:0},
+     {q:"cow 中的 ow 发什么音？",sp:"cow",o:["/əʊ/（欧）","/aʊ/（澳）","不发音"],a:1},
+     {q:"snow 中的 ow 发什么音？",sp:"snow",o:["/aʊ/（澳）","/əʊ/（欧）","不发音"],a:1},
+     {q:"moon 中的 oo 发什么音？",sp:"moon",o:["短音 /ʊ/","长音 /uː/（乌）","不发音"],a:1},
+     {q:"book 中的 oo 发什么音？",sp:"book",o:["长音 /uː/","短音 /ʊ/","不发音"],a:1},
+     {q:"down 中的 ow 发什么音？",sp:"down",o:["/əʊ/（欧）","/aʊ/（澳）","不发音"],a:1},
+     {q:"road 中的 oa 发什么音？",sp:"road",o:["/ɑː/（啊）","/əʊ/（欧）","/æ/（啊短）"],a:1},
+     {q:"zoo 中的 oo 发什么音？",sp:"zoo",o:["短音 /ʊ/","长音 /uː/（乌）","不发音"],a:1},
+     {q:"good 中的 oo 发什么音？",sp:"good",o:["长音 /uː/","短音 /ʊ/","不发音"],a:1},
+     {q:"window 中的 ow 发什么音？",sp:"window",o:["/aʊ/（澳）","/əʊ/（欧）","不发音"],a:1}]},
+ {t:"ou oi oy 的发音", e:"🏘️", body:
+   "<p><b>ou</b> 发 /aʊ/（澳）：out, house, mouse, cloud</p>"
+   +"<p><b>oi / oy</b> 发 /ɔɪ/（奥伊）：boy, toy, oil, coin, enjoy</p>"
+   +"<p>特例：you, group 里的 ou 发 /uː/。</p>",
+  q:[{q:"out 中的 ou 发什么音？",sp:"out",o:["/aʊ/（澳）","/uː/（乌）","不发音"],a:0},
+     {q:"boy 中的 oy 发什么音？",sp:"boy",o:["/ɔɪ/（奥伊）","/əʊ/（欧）","不发音"],a:0},
+     {q:"house 中的 ou 发什么音？",sp:"house",o:["/uː/（乌）","/aʊ/（澳）","不发音"],a:1},
+     {q:"toy 中的 oy 发什么音？",sp:"toy",o:["/əʊ/（欧）","/ɔɪ/（奥伊）","不发音"],a:1},
+     {q:"oil 中的 oi 发什么音？",sp:"oil",o:["/ɔɪ/（奥伊）","/əʊ/（欧）","不发音"],a:0},
+     {q:"mouse 中的 ou 发什么音？",sp:"mouse",o:["/aʊ/（澳）","/uː/（乌）","不发音"],a:0},
+     {q:"coin 中的 oi 发什么音？",sp:"coin",o:["不发音","/əʊ/（欧）","/ɔɪ/（奥伊）"],a:2},
+     {q:"cloud 中的 ou 发什么音？",sp:"cloud",o:["/uː/（乌）","/aʊ/（澳）","不发音"],a:1},
+     {q:"下面哪个词的 ou 发 /aʊ/？",sp:"house",o:["you","house","soup"],a:1},
+     {q:"enjoy 中的 oy 发什么音？",sp:"enjoy",o:["/ɔɪ/（奥伊）","不发音","/əʊ/（欧）"],a:0}]},
+ {t:"igh 和字母 y 的发音", e:"🌙", body:
+   "<p><b>igh</b> 发 /aɪ/（爱）：light, night, high, right</p>"
+   +"<p><b>y</b> 一人分饰三角：<br>"
+   +"重读音节结尾 → /aɪ/：fly, my, sky, try<br>"
+   +"非重读词尾 → /i/（短衣）：happy, city, study, baby<br>"
+   +"单词开头做辅音 → /j/（呀）：yes, yellow, you</p>",
+  q:[{q:"night 中的 igh 发什么音？",sp:"night",o:["/aɪ/（爱）","/ɪ/（短衣）","不发音"],a:0},
+     {q:"fly 结尾的 y 发什么音？",sp:"fly",o:["/i/（短衣）","/aɪ/（爱）","不发音"],a:1},
+     {q:"happy 结尾的 y 发什么音？",sp:"happy",o:["/aɪ/（爱）","/i/（短衣）","不发音"],a:1},
+     {q:"high 中的 igh 发什么音？",sp:"high",o:["不发音","/ɪ/（短衣）","/aɪ/（爱）"],a:2},
+     {q:"my 结尾的 y 发什么音？",sp:"my",o:["/aɪ/（爱）","/i/（短衣）","不发音"],a:0},
+     {q:"city 结尾的 y 发什么音？",sp:"city",o:["/i/（短衣）","/aɪ/（爱）","不发音"],a:0},
+     {q:"sky 中的 y 发什么音？",sp:"sky",o:["/i/（短衣）","不发音","/aɪ/（爱）"],a:2},
+     {q:"yellow 开头的 y 发什么音？",sp:"yellow",o:["/j/（呀）","/aɪ/（爱）","/i/（短衣）"],a:0},
+     {q:"study 结尾的 y 发什么音？",sp:"study",o:["/aɪ/（爱）","/i/（短衣）","不发音"],a:1},
+     {q:"light 中的 igh 发什么音？",sp:"light",o:["/ɪ/（短衣）","/aɪ/（爱）","不发音"],a:1}]},
+ {t:"不发音字母、-le 和 -ed", e:"🤫", body:
+   "<p>有些字母「躲起来不发音」：</p>"
+   +"<div class='rule-box'><b>kn</b> → 只发 /n/：knife, know<br>"
+   +"<b>wr</b> → 只发 /r/：write, wrong<br>"
+   +"词尾 <b>mb</b> → 只发 /m/：climb, lamb<br>"
+   +"词尾 <b>-le</b> 轻读 /əl/：apple, table</div>"
+   +"<p><b>-ed</b> 有三种读法：wanted /ɪd/（一德）、played /d/、looked /t/。</p>",
+  q:[{q:"knife 开头的 k 发音吗？",sp:"knife",o:["发 /k/","不发音","发 /f/"],a:1},
+     {q:"write 开头的 w 发音吗？",sp:"write",o:["w 不发音，只发 /r/","发 /w/","w 和 r 都发音"],a:0},
+     {q:"climb 结尾的 b 发音吗？",sp:"climb",o:["发 /b/","不发音","发 /p/"],a:1},
+     {q:"apple 结尾的 -le 发什么音？",sp:"apple",o:["轻读 /əl/（欧-勒）","/e/（诶）","不发音"],a:0},
+     {q:"know 中的 kn 发什么音？",sp:"know",o:["/k/ 加 /n/","只发 /n/（k 不发音）","都不发音"],a:1},
+     {q:"wanted 结尾的 ed 发什么音？",sp:"wanted",o:["/t/","/d/","/ɪd/（一德）"],a:2},
+     {q:"played 结尾的 ed 发什么音？",sp:"played",o:["/d/","/t/","/ɪd/（一德）"],a:0},
+     {q:"looked 结尾的 ed 发什么音？",sp:"looked",o:["/d/","/t/","/ɪd/（一德）"],a:1},
+     {q:"table 结尾的 -le 发什么音？",sp:"table",o:["不发音","/əl/（轻读勒）","/e/（诶）"],a:1},
+     {q:"wrong 开头的 wr 发什么音？",sp:"wrong",o:["只发 /r/（w 不发音）","/w/ 加 /r/","都不发音"],a:0}]}
+];
+
+/* ================= 常量与状态 ================= */
+const KEY = 'wordstar_v2';
+const TIPS = [
+ "学完单词大声读出来，声音越大记得越牢哦！",
+ "每天坚持 10 个单词，一年就是 3600 多个！",
+ "答错没关系，皮皮相信你下次一定对！",
+ "睡前把今天的单词再读一遍，梦里也能复习～",
+ "连续打卡 7 天有大奖，冲鸭！",
+ "在单词本里点单词可以再听一遍发音哦！"
+];
+const FACTS = [
+ "英语里 panda 熊猫是「猫」和「熊」的合体词：panda cat bear！",
+ "watermelon（西瓜）= water（水）+ melon（瓜），是不是很好记？",
+ "good morning 用于中午 12 点前，afternoon 是下午，evening 是晚上。",
+ "eye 眼睛的复数是 eyes；foot 脚的复数很特别，是 feet！",
+ "英文的句号是「.」，中文才是「。」哦。",
+ "grandpa 爷爷 = grand（大）+ pa（爸爸），grandma 奶奶同理～",
+ "Monday 到 Sunday 都是首字母大写的星期几。",
+ "rain 雨 + y = rainy 下雨的；snow 雪 + y = snowy 下雪的。",
+ "butterfly 蝴蝶 = butter（黄油）+ fly（飞），像一块会飞的黄油！",
+ "Saturday 和 Sunday 都以 S 开头，是周末两天。"
+];
+const DEFAULT_REWARDS = [
+ {n:"多看 20 分钟动画片", c:30, e:"📺"},
+ {n:"一个冰淇淋", c:60, e:"🍦"},
+ {n:"一个心仪的小玩具", c:120, e:"🧸"},
+ {n:"去一次游乐园", c:250, e:"🎡"}
+];
+
+function loadState(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+  if (!s) s = {};
+  return {
+    points: s.points||0, streak: s.streak||0,
+    checkins: s.checkins||[], learned: s.learned||{},
+    lastDate: s.lastDate||null,
+    dailyCount: s.dailyCount||5, quizCount: s.quizCount||10,
+    gCount: (s.gCount===undefined?5:s.gCount), pCount: (s.pCount===undefined?5:s.pCount),
+    followMode: s.followMode || 'on',
+    today: s.today||null, redeemed: s.redeemed||[],
+    rewards: s.rewards||JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
+    gdone: s.gdone||{}, pdone: s.pdone||{}, log: s.log||[]
+  };
+}
+let S = loadState();
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0'); }
+function fmtDay(str){ if(!str) return ""; const p=str.split("-"); return (+p[1])+"月"+(+p[2])+"日"; }
+
+function rollDay(){
+  const t = todayStr();
+  if (!S.today || S.today.date !== t){
+    S.today = { date:t, newDone:0, quizDone:false, gAns:0, pAns:0, plan: buildPlan() };
+    save();
+  } else if (S.today.gAns===undefined){
+    S.today.gAns = 0; S.today.pAns = 0;
+    save();
+  }
+}
+/* 选出今天要学的新词：优先没学过的，学完后用答错最多的旧词补充 */
+function buildPlan(){
+  const un = ALL_WORDS.filter(w=>!S.learned[w.w]);
+  const plan = un.slice(0, S.dailyCount).map(w=>w.w);
+  if (plan.length < S.dailyCount){
+    const weak = Object.keys(S.learned)
+      .sort((a,b)=>(S.learned[a].wrong||0)-(S.learned[b].wrong||0))
+      .slice(0, S.dailyCount-plan.length);
+    plan.push(...weak);
+  }
+  return plan;
+}
+
+/* ================= 语音 =================
+   PC 端：优先用系统语音（离线可用）
+   手机端：多数手机浏览器（微信内置/国产安卓）无英文语音包或禁用系统语音，
+   改用在线词典发音（有道 dictvoice，国内网络直连可用）；断网时再尝试系统语音 */
+let TTS_VOICES = [], TTS_OK = false;
+function ttsLoad(){
+  if (!window.speechSynthesis) { TTS_OK = false; return; }
+  try {
+    TTS_VOICES = (speechSynthesis.getVoices() || []).filter(v => /^en/i.test(v.lang));
+    TTS_OK = TTS_VOICES.length > 0;
+  } catch(e){ TTS_OK = false; }
+}
+if (window.speechSynthesis){
+  ttsLoad();
+  try { speechSynthesis.onvoiceschanged = ttsLoad; } catch(e){}
+  setTimeout(ttsLoad, 800); setTimeout(ttsLoad, 2500);
+}
+const IS_TOUCH = ('ontouchstart' in window) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+let lastAudio = null;
+function ttsSpeak(text, rate){
+  if (!window.speechSynthesis || !TTS_OK){
+    uiAlert("🔊 播放不了发音：手机需要联网才能发音，联网后再点小喇叭试试吧！");
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = rate || 0.8;
+  if (TTS_VOICES.length) u.voice = TTS_VOICES[0];
+  speechSynthesis.speak(u);
+}
+function speak(text, rate){
+  if (!IS_TOUCH && window.speechSynthesis && TTS_OK){ ttsSpeak(text, rate); return; }
+  /* 手机端：在线词典发音 */
+  try {
+    if (lastAudio){ try{ lastAudio.pause(); }catch(e){} lastAudio = null; }
+    lastAudio = new Audio('https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(text) + '&type=2');
+    const p = lastAudio.play();
+    if (p && p.catch) p.catch(function(){ ttsSpeak(text, rate); });
+  } catch(e){ ttsSpeak(text, rate); }
+}
+/* 首次触摸时解锁音频播放（iOS/部分安卓 WebView 要求） */
+window.addEventListener('touchstart', function(){
+  try { new Audio('').play().catch(function(){}); } catch(e){}
+}, { once: true, passive: true });
+
+/* ================= 页面切换 ================= */
+/* 应用内确认/提示弹窗（替代原生 confirm/alert，部分浏览器沙箱会拦截原生弹窗） */
+let uiCallback = null;
+function uiShow(msg, emoji, needCancel, cb){
+  document.getElementById('uiEmoji').textContent = emoji;
+  document.getElementById('uiMsg').textContent = msg;
+  document.getElementById('uiCancelBtn').style.display = needCancel ? 'inline-block' : 'none';
+  uiCallback = cb || null;
+  document.getElementById('uiModal').style.display = 'flex';
+}
+function uiClose(ok){
+  document.getElementById('uiModal').style.display = 'none';
+  const cb = uiCallback; uiCallback = null;
+  if (ok && cb) cb();
+}
+function uiAlert(msg, emoji){ uiShow(msg, emoji||'💡', false, null); }
+function uiConfirm(msg, cb, emoji){ uiShow(msg, emoji||'🤔', true, cb); }
+
+/* ================= 页面切换 ================= */
+function go(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.page===p));
+  window.scrollTo(0,0);
+  if (p==='home') renderHome();
+  if (p==='book') renderBook();
+  if (p==='checkin') renderCheckin();
+  if (p==='reward') renderRewards();
+  if (p==='grammar') renderGrammar();
+  if (p==='phonics') renderPhonics();
+  refreshHeader();
+}
+function refreshHeader(){
+  document.getElementById('pointsChip').textContent = "⭐ " + S.points;
+  document.getElementById('streakChip').textContent = "🔥 " + S.streak + "天";
+}
+
+/* ================= 每日任务（含语法/拼读） ================= */
+function grammarRemaining(){ let n=0; GRAMMAR.forEach((g,gi)=>g.q.forEach((q,qi)=>{ if(!S.gdone[gi+"_"+qi]) n++; })); return n; }
+function phonicsRemaining(){ let n=0; PHONICS.forEach((g,pi)=>g.q.forEach((q,qi)=>{ if(!S.pdone[pi+"_"+qi]) n++; })); return n; }
+function gTarget(){ return Math.min(S.gCount, grammarRemaining()); }
+function pTarget(){ return Math.min(S.pCount, phonicsRemaining()); }
+function gTaskDone(){ return gTarget()===0 || (S.today.gAns||0) >= gTarget(); }
+function pTaskDone(){ return pTarget()===0 || (S.today.pAns||0) >= pTarget(); }
+function taskAllDone(){ const t=S.today; return t.newDone>=t.plan.length && t.quizDone && gTaskDone() && pTaskDone(); }
+function maybeCheckin(){
+  if (S.today.checkinDone || !taskAllDone()) return false;
+  doCheckin();
+  showCelebrate("今天任务全部完成！", "🎉", "学单词、答题、语法、拼读全搞定！星星已到账，快去打卡页看看你的火焰吧！");
+  return true;
+}
+
+/* ================= 今日任务首页 ================= */
+function renderHome(){
+  rollDay();
+  const t = S.today;
+  const done = t.newDone >= t.plan.length;
+  const gT = gTarget(), pT = pTarget();
+  const gN = Math.min(t.gAns||0, gT), pN = Math.min(t.pAns||0, pT);
+  const gAllUsed = grammarRemaining()===0, pAllUsed = phonicsRemaining()===0;
+  const allDone = done && t.quizDone && gTaskDone() && pTaskDone();
+  const card = document.getElementById('homeCard');
+  let html = "";
+  if (allDone){
+    html = `<div style="text-align:center;">
+      <div style="font-size:56px;">🎉</div>
+      <h2 style="color:#1F8F7E;">今日任务全部完成！</h2>
+      <div class="sub" style="margin:6px 0 14px;">学单词、答题、语法、拼读全搞定，明天再来找皮皮玩吧～</div>
+      <button class="btn yellow" onclick="startLearn()">📖 再复习一遍单词</button>
+    </div>`;
+  } else {
+    const nTasks = 4;
+    const doneTasks = (done?1:0)+(t.quizDone?1:0)+(gTaskDone()?1:0)+(pTaskDone()?1:0);
+    const pct = Math.round(doneTasks/nTasks*100);
+    html = `<h2>🎯 今日任务（${fmtDay(t.date)}）</h2>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="sub" style="text-align:right; margin-top:2px;">已完成 ${doneTasks}/${nTasks} 项</div>
+      <div style="font-size:15px; margin:8px 0;">${done?'✅':'1️⃣'} 学新单词：${t.newDone} / ${t.plan.length} 个 ${done?'✅':''}</div>
+      <div style="font-size:15px; margin:6px 0;">${t.quizDone?'✅':'2️⃣'} 复习答题：${t.quizDone?'完成':S.quizCount+' 道题'}</div>
+      <div style="font-size:15px; margin:6px 0;">${gTaskDone()?'✅':'3️⃣'} 语法练习：${S.gCount===0?'今日不安排':(gAllUsed?'题库已全部完成':(S.gCount+' 道题（已答 '+(t.gAns||0)+'）'))} ${gTaskDone()&&S.gCount>0?'✅':''}</div>
+      <div style="font-size:15px; margin:6px 0;">${pTaskDone()?'✅':'4️⃣'} 拼读练习：${S.pCount===0?'今日不安排':(pAllUsed?'题库已全部完成':(S.pCount+' 道题（已答 '+(t.pAns||0)+'）'))} ${pTaskDone()&&S.pCount>0?'✅':''}</div>
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        ${!done ? `<button class="btn" onclick="startLearn()">${t.newDone>0?'继续学单词 ▶️':'开始学单词 ▶️'}</button>`:''}
+        ${done && !t.quizDone ? '<button class="btn teal" onclick="startQuiz()">✏️ 去答题</button>':''}
+        ${!gTaskDone() && S.gCount>0 && !gAllUsed ? '<button class="btn purple" onclick="go(\'grammar\')">✏️ 去练语法</button>':''}
+        ${!pTaskDone() && S.pCount>0 && !pAllUsed ? '<button class="btn purple" onclick="go(\'phonics\')">🔊 去练拼读</button>':''}
+      </div>`;
+  }
+  card.innerHTML = html;
+  document.getElementById('tipText').textContent = TIPS[Math.floor(Math.random()*TIPS.length)];
+  document.getElementById('factText').textContent = FACTS[Math.floor(Math.random()*FACTS.length)];
+}
+
+/* ================= 学单词流程 ================= */
+let learnIdx = 0, learnQueue = [];
+function startLearn(){
+  rollDay();
+  learnQueue = S.today.plan.map(w=>WORD_MAP[w]).filter(w=>w);
+  learnIdx = 0;
+  go('learn'); renderLearn();
+}
+function renderLearn(){
+  const pg = document.getElementById('page-learn');
+  if (learnIdx >= learnQueue.length){
+    const pgDone = S.today.newDone >= S.today.plan.length;
+    pg.innerHTML = `<div class="flashcard">
+      <div class="emoji-big">🎊</div>
+      <div style="font-size:24px; font-weight:bold; color:#FF7B54;">本轮单词完成！</div>
+      <div class="sub" style="margin:8px 0 4px;">这些词都是你的了！</div>
+    </div>
+    <div style="text-align:center;">
+      ${pgDone && !S.today.quizDone
+        ? '<button class="btn teal" onclick="startQuiz()">✏️ 去答题赢星星</button>'
+        : '<button class="btn" onclick="go(\'home\')">🏠 回首页</button>'}
+    </div>`;
+    refreshHeader();
+    return;
+  }
+  const w = learnQueue[learnIdx];
+  const isNew = !S.learned[w.w];
+  resetFollow();
+  const mode = S.followMode;
+  const restricted = !window.isSecureContext || !navigator.mediaDevices ||
+    /MicroMessenger|WXWork|QQBrowser|UCBrowser|Quark/i.test(navigator.userAgent);
+  const eff = (mode === 'on' && restricted) ? 'confirm' : mode;  /* 环境不支持麦克风 → 自动降级家长确认 */
+  let gateBtnDisabled = (eff === 'on');
+  let followHtml = '';
+  if (eff === 'off'){
+    followHtml = `<div id="followBox" class="follow-status ok">🎧 跟读检测已关闭，跟着读 3 遍就可以啦！</div>`;
+    gateBtnDisabled = false;
+  } else if (eff === 'confirm'){
+    followHtml = `<div id="followBox" class="follow-status">${restricted
+      ? '⚠️ 当前打开方式（微信/文件预览）用不了麦克风，已自动切换为<b>家长确认模式</b><br>'
+      : '👨‍👩‍👧 <b>家长确认模式</b>'}：孩子先点🔊听，再大声跟读 3 遍，<br>然后请家长点下面的紫色按钮确认</div>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="mic-btn" id="micBtn" onclick="parentConfirm()">👨‍👩‍👧 我读好啦，请家长确认</button>
+        <button class="btn small ghost" onclick="speak('${w.w}')">🔊 再听一遍</button>
+      </div>`;
+  } else {
+    followHtml = `<div id="followBox" class="follow-status">🎧 先点喇叭听发音，再点麦克风大声跟读，<br>读对了我才相信你学会啦！</div>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="mic-btn" id="micBtn" onclick="startFollow()">🎤 开始跟读</button>
+        <button class="btn small ghost" onclick="speak('${w.w}')">🔊 再听一遍</button>
+      </div>`;
+  }
+  pg.innerHTML = `
+    <div class="q-topic">第 ${learnIdx+1} / ${learnQueue.length} 个 ${isNew?'🌱 新词':'📖 复习'} · ${w.topic}</div>
+    <div class="flashcard">
+      <div class="emoji-big">${w.emoji}</div>
+      <div class="word-big">${w.w}</div>
+      <button class="speak-btn" onclick="speak('${w.w}')">🔊</button>
+      <div class="meaning">${w.m}</div>
+      <div class="topic-chip">📚 ${w.topic}</div>
+    </div>
+    <div class="follow-box">${followHtml}</div>
+    <div style="text-align:center;">
+      <button class="btn" id="doneBtn" onclick="learnNext()" ${gateBtnDisabled?'disabled':''}>我学会了 ✅（+2⭐）</button>
+    </div>`;
+  speak(w.w);
+}
+function learnNext(){
+  const w = learnQueue[learnIdx];
+  addPoints(2, "学会了 "+w.w);
+  if (!S.learned[w.w]) S.learned[w.w] = {date:todayStr(), right:0, wrong:0};
+  const pos = S.today.plan.indexOf(w.w);
+  if (pos !== -1 && S.today.newDone <= pos) S.today.newDone++;
+  else S.today.newDone = Math.min(S.today.plan.length, S.today.newDone+1);
+  learnIdx++;
+  save(); renderLearn();
+  maybeCheckin();
+}
+
+/* ================= 跟读检测 =================
+   ① 优先用语音识别（读对单词才算过，识别文本模糊匹配）
+   ② 识别不可用/出错（无网络、浏览器不支持）→ 降级为录音开口检测：
+      真的发出声音（语音能量达标）才算过，防止糊弄
+   ③ 连续 3 次失败 → 出现「请爸爸妈妈确认」跳过通道，防卡死 */
+let follow = { pass:false, attempts:0, busy:false };
+function resetFollow(){ follow = { pass:false, attempts:0, busy:false }; }
+function followBoxEl(){ return document.getElementById('followBox'); }
+function followAccept(how){
+  follow.pass = true; follow.busy = false;
+  const box = followBoxEl(); if (!box) return;
+  box.className = 'follow-status ok';
+  box.innerHTML = how === 'voice'
+    ? '🌟 读得真棒！发音过关，可以点下面的按钮啦！'
+    : '🎤 开口跟读完成！建议点 🔊 再听一遍，和自己的发音对比一下～';
+  const btn = document.getElementById('doneBtn');
+  if (btn) btn.disabled = false;
+  const mic = document.getElementById('micBtn');
+  if (mic){ mic.disabled = true; mic.classList.remove('listening'); mic.textContent = '✅ 跟读通过'; }
+}
+function followFail(msg){
+  follow.attempts++; follow.busy = false;
+  const box = followBoxEl(); if (!box) return;
+  box.className = 'follow-status bad';
+  const showConfirm = follow.attempts >= 2;
+  const hasConfirm = box.parentElement && box.parentElement.querySelector('[onclick="parentConfirm()"]');
+  box.innerHTML = '😅 ' + msg +
+    (showConfirm
+      ? '<div style="margin-top:10px; font-size:13px; color:#7A6A5A;">👇 确认方法：让孩子大声读完后，<b>家长点下方的紫色按钮</b></div>' +
+        (hasConfirm ? '' : '<button class="btn small purple" style="margin-top:8px;" onclick="parentConfirm()">👨‍👩‍👧 请家长确认跟读（点这里）</button>')
+      : '');
+  const mic = document.getElementById('micBtn');
+  if (mic){ mic.disabled = false; mic.classList.remove('listening'); mic.textContent = '🎤 再读一次'; }
+}
+function parentConfirm(){
+  uiConfirm("请家长确认：孩子已经大声跟读这个单词了吗？", ()=>{ followBypass(); }, "👨‍👩‍👧");
+}
+function followBypass(){
+  follow.pass = true; follow.busy = false;
+  const box = followBoxEl();
+  if (box){ box.className='follow-status ok'; box.innerHTML='👍 家长已确认跟读，可以继续啦！'; }
+  const btn = document.getElementById('doneBtn'); if (btn) btn.disabled = false;
+  const mic = document.getElementById('micBtn');
+  if (mic){ mic.disabled = true; mic.classList.remove('listening'); mic.textContent = '✅ 已确认'; }
+}
+function setListening(txt){
+  follow.busy = true;
+  const box = followBoxEl();
+  if (box){ box.className='follow-status'; box.textContent = txt; }
+  const mic = document.getElementById('micBtn');
+  if (mic){ mic.disabled = true; mic.classList.add('listening'); mic.textContent = '🎧 正在听…'; }
+}
+function compactAZ(s){ return (s||'').toLowerCase().replace(/[^a-z]/g,''); }
+function editSim(a,b){
+  const m=a.length, n=b.length;
+  if (!m || !n) return 0;
+  let prev = Array.from({length:n+1}, (_,j)=>j);
+  for (let i=1;i<=m;i++){
+    const cur = [i];
+    for (let j=1;j<=n;j++){
+      cur[j] = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    prev = cur;
+  }
+  return 1 - prev[n]/Math.max(m,n);
+}
+function wordHeard(transcript, word){
+  const t = (transcript||'').toLowerCase();
+  if (!compactAZ(t)) return false;
+  const target = compactAZ(word);
+  if (t.replace(/[^a-z]/g,'').includes(target)) return true;
+  const toks = t.replace(/[^a-z' -]/g,' ').split(/[\s-]+/).map(compactAZ).filter(x=>x.length>0);
+  const ttoks = word.toLowerCase().split(/[\s-]+/).map(compactAZ).filter(x=>x.length>0);
+  if (ttoks.length && ttoks.every(tw=>toks.some(x=>x===tw))) return true;
+  if (target.length <= 2) return false;
+  return toks.some(x => x.length>1 && editSim(x, target) >= 0.68);
+}
+let micStream = null, mediaRec = null, recChunks = [];
+function stopMic(){
+  try { if (micStream) micStream.getTracks().forEach(t=>t.stop()); } catch(e){}
+  micStream = null;
+}
+function supportsRecog(){
+  return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+function startFollow(){
+  if (follow.pass || follow.busy) return;
+  const w = learnQueue[learnIdx];
+  if (!w) return;
+  if (supportsRecog()){
+    try {
+      const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recog = new R();
+      recog.lang = 'en-US'; recog.interimResults = false; recog.maxAlternatives = 3;
+      let handled = false;
+      setListening('🎧 正在听你读，请大声念出来：' + w.w);
+      recog.onresult = function(e){
+        if (handled) return; handled = true;
+        const alts = Array.from(e.results[e.results.length-1]).map(r=>r.transcript);
+        if (alts.some(t=>wordHeard(t, w.w))) followAccept('voice');
+        else followFail('听到的是「' + (alts[0]||'…') + '」，和 ' + w.w + ' 还差一点，');
+      };
+      recog.onerror = function(e){
+        if (handled) return; handled = true;
+        if (e.error === 'not-allowed' || e.error === 'permission-denied'){
+          followFail('需要允许使用麦克风才能跟读哦');
+        } else {
+          recordMode(w);            /* 识别服务用不了/没听到 → 降级实时录音检测 */
+        }
+      };
+      recog.onend = function(){
+        if (!handled && !follow.pass) { handled = true; recordMode(w); }
+      };
+      recog.start();
+      setTimeout(function(){ try{ recog.stop(); }catch(e){} }, 4000);
+      return;
+    } catch(e){ /* 掉到录音模式 */ }
+  }
+  recordMode(w);
+}
+/* 实时录音检测：AudioContext + AnalyserNode 测音量，
+   不依赖 MediaRecorder 编码解码，兼容所有支持麦克风的手机浏览器 */
+async function recordMode(w){
+  if (follow.pass || follow.busy) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC){
+    followFail('这个浏览器不支持录音跟读'); return;
+  }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio:true, video:false});
+  } catch(e){
+    const nm = e && e.name || '';
+    if (nm.indexOf('NotAllowed') !== -1 || nm.indexOf('Permission') !== -1){
+      if (/MicroMessenger/i.test(navigator.userAgent))
+        followFail('微信内可能限制麦克风：点右上角 ··· 选「在浏览器打开」再试');
+      else
+        followFail('麦克风权限没生效：请在浏览器设置里允许本页面使用麦克风');
+    } else if (nm.indexOf('NotFound') !== -1){
+      followFail('没有检测到麦克风设备');
+    } else {
+      followFail('麦克风启动失败（' + (nm || '未知原因') + '）');
+    }
+    return;
+  }
+  micStream = stream;
+  let ac = null, tick = null, finished = false;
+  const cleanup = function(){
+    if (finished) return;
+    finished = true;
+    if (tick) clearInterval(tick);
+    stopMic();
+    try { ac && ac.close(); } catch(e){}
+  };
+  try {
+    ac = new AC();
+    if (ac.state === 'suspended'){ try{ await ac.resume(); }catch(e){} }
+    const src = ac.createMediaStreamSource(stream);
+    const analyser = ac.createAnalyser();
+    analyser.fftSize = 1024;
+    src.connect(analyser);
+    const buf = new Uint8Array(analyser.fftSize);
+    const t0 = performance.now();
+    const floors = [];
+    let speechMs = 0, maxRms = 0;
+    const box = followBoxEl();
+    if (box) box.innerHTML = '🎤 请对着手机大声跟读：「<b>' + w.w + '</b>」<div class="vol-wrap"><div id="volBar" class="vol-bar"></div></div><div class="vol-hint">下面的音量条会随你的声音跳动</div>';
+    const mic = document.getElementById('micBtn');
+    if (mic){ mic.disabled = true; mic.classList.add('listening'); mic.textContent = '🎧 正在听…'; }
+    follow.busy = true;
+    tick = setInterval(function(){
+      if (finished) return;
+      analyser.getByteTimeDomainData(buf);
+      let s = 0;
+      for (let i=0;i<buf.length;i++){ const v=(buf[i]-128)/128; s += v*v; }
+      const rms = Math.sqrt(s/buf.length);
+      maxRms = Math.max(maxRms, rms);
+      const volBar = document.getElementById('volBar');
+      if (volBar) volBar.style.width = Math.min(100, rms*500) + '%';
+      const t = (performance.now() - t0)/1000;
+      if (t < 0.6){ floors.push(rms); return; }        /* 前 0.6 秒测环境噪音 */
+      const floor = floors.length ? floors.reduce((a,b)=>a+b,0)/floors.length : 0.005;
+      const th = Math.max(floor*4, 0.015);
+      if (rms > th) speechMs += 100;
+      if (t >= 3.5){
+        cleanup();
+        if (speechMs >= 400) followAccept('mic');
+        else followFail('只听到一点点声音（最大音量 ' + Math.round(maxRms*500) + '%），请靠近一点、大声一点，');
+      }
+    }, 100);
+    setTimeout(function(){ if (!finished){ cleanup(); if (!follow.pass) followFail('检测超时了，再试一次吧，'); } }, 8000);
+  } catch(e){
+    cleanup();
+    followFail('录音启动失败，请再试一次');
+  }
+}
+
+/* ================= 复习答题 ================= */
+let quizQs = [], quizIdx = 0, quizRight = 0;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function startQuiz(){
+  rollDay();
+  let pool = ALL_WORDS.filter(w=>S.learned[w.w]);
+  if (pool.length < 4) pool = pool.concat(ALL_WORDS.slice(0,8));
+  const n = Math.min(S.quizCount, Math.max(pool.length, 4));
+  const picks = shuffle([...pool]).slice(0, n);
+  quizQs = picks.map(w=>{
+    const type = Math.floor(Math.random()*3);
+    const others = shuffle(ALL_WORDS.filter(x=>x.w!==w.w && x.m!==w.m)).slice(0,3);
+    let q = {word:w, type};
+    if (type===0){
+      q.title = w.w; q.sub = "它是什么意思？";
+      q.opts = shuffle([w.m, ...others.map(o=>o.m)]);
+      q.ans = w.m;
+    } else if (type===1){
+      q.title = "🔊 听一听"; q.sub = "我读的是哪个单词？";
+      q.opts = shuffle([w.w, ...others.map(o=>o.w)]);
+      q.ans = w.w;
+    } else {
+      q.title = w.m; q.sub = "它的英文是什么？";
+      q.opts = shuffle([w.w, ...others.map(o=>o.w)]);
+      q.ans = w.w;
+    }
+    return q;
+  });
+  quizIdx = 0; quizRight = 0;
+  go('quiz'); renderQuiz();
+}
+function renderQuiz(){
+  const pg = document.getElementById('page-quiz');
+  if (quizIdx >= quizQs.length){
+    S.today.quizDone = true;
+    save();
+    if (!maybeCheckin()){
+      showCelebrate("答题完成！", "🏅", `答对 ${quizRight} 题！今日任务还没全部完成，继续加油～`);
+    }
+    setTimeout(()=>{ go('home'); }, 100);
+    return;
+  }
+  const q = quizQs[quizIdx];
+  pg.innerHTML = `
+    <div class="q-topic">第 ${quizIdx+1} / ${quizQs.length} 题　答对 +1⭐</div>
+    <div class="card">
+      ${q.type===1 ? `<div style="text-align:center;"><button class="speak-btn" onclick="speak('${q.word.w}')">🔊</button></div>`:''}
+      <div class="q-main">${q.title}</div>
+      <div class="sub" style="text-align:center; margin-bottom:12px;">${q.sub}</div>
+      <div id="opts">${q.opts.map(o=>`<button class="opt-btn" onclick="pick(this,'${encodeURIComponent(o)}','${encodeURIComponent(q.ans)}','${q.word.w}')">${o}</button>`).join('')}</div>
+      <div class="feedback" id="fb"></div>
+      <div style="text-align:center;"><button class="btn" id="nextBtn" style="display:none;" onclick="quizNext()">下一题 ▶️</button></div>
+    </div>`;
+  if (q.type===1) speak(q.word.w);
+}
+function pick(btn, o, ans, w){
+  const ov = decodeURIComponent(o), av = decodeURIComponent(ans);
+  const btns = document.querySelectorAll('#opts .opt-btn');
+  btns.forEach(b=>b.disabled=true);
+  const fb = document.getElementById('fb');
+  const word = WORD_MAP[w];
+  if (ov === av){
+    btn.classList.add('correct');
+    fb.textContent = "太棒了，答对啦！+1⭐"; fb.className = "feedback good";
+    quizRight++;
+    if (S.learned[w]) S.learned[w].right = (S.learned[w].right||0)+1;
+    addPoints(1, "答对了 "+w);
+  } else {
+    btn.classList.add('wrong');
+    btns.forEach(b=>{ if (decodeURIComponent(b.textContent)===av) b.classList.add('correct'); });
+    fb.innerHTML = `正确答案：<b>${av}</b>${word?`（${word.m}）`:''}，记住它哦！`; fb.className = "feedback bad";
+    if (S.learned[w]) S.learned[w].wrong = (S.learned[w].wrong||0)+1;
+    else S.learned[w] = {date:todayStr(), right:0, wrong:1};
+  }
+  save();
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+function quizNext(){ quizIdx++; renderQuiz(); }
+
+/* ================= 打卡 ================= */
+function doCheckin(){
+  const t = todayStr();
+  if (S.checkins.includes(t)) return;
+  S.checkins.push(t);
+  let streak = 0; const d = new Date();
+  for(;;){
+    const s = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0');
+    if (S.checkins.includes(s)) { streak++; d.setDate(d.getDate()-1); } else break;
+    if (streak>3650) break;
+  }
+  S.streak = Math.max(S.streak, streak);
+  S.today.checkinDone = true;
+  addPoints(5, "每日打卡");
+  if (streak>0 && streak % 7 === 0){ addPoints(10, "连续打卡 "+streak+" 天大奖！"); }
+  save();
+}
+function renderCheckin(){
+  document.getElementById('flameBig').textContent = S.streak>=7?"🔥":(S.streak>=3?"✨":"🐣");
+  document.getElementById('streakText').textContent = "已连续打卡 " + S.streak + " 天";
+  const cal = document.getElementById('calendar');
+  let html = ""; const d = new Date(); d.setDate(d.getDate()-34);
+  const today = todayStr();
+  for (let i=0;i<35;i++){
+    const s = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0');
+    const cls = S.checkins.includes(s) ? "done" : (s===today?"today":"");
+    html += `<div class="cal-cell ${cls}">${d.getDate()}</div>`;
+    d.setDate(d.getDate()+1);
+  }
+  cal.innerHTML = html;
+  document.getElementById('pointsLog').innerHTML =
+    S.log.length ? S.log.slice(0,15).map(l=>`<div>${l.d===todayStr()?'🕐 ':''}${l.txt} <b style="color:${l.p<0?'#D9534F':'#FF9E7A'};">${l.p}⭐</b></div>`).join('')
+    : "还没有星星记录，快去学单词吧！";
+}
+
+/* ================= 积分 ================= */
+function addPoints(p, txt){
+  S.points += p;
+  S.log.unshift({d:todayStr(), txt:txt||"", p:p});
+  if (S.log.length>60) S.log.length = 60;
+  save(); refreshHeader();
+}
+
+/* ================= 庆祝动画 ================= */
+function showCelebrate(title, emoji, msg){
+  document.getElementById('popBox').innerHTML =
+    `<div class="big">${emoji}</div><h2>${title}</h2><div style="font-size:14px; color:#8A7462; line-height:1.7;">${msg}</div>
+     <button class="btn" style="margin-top:16px;" onclick="closeCelebrate()">太棒啦！</button>`;
+  document.getElementById('celebrate').style.display = 'flex';
+  const ems = ["⭐","🎉","🌟","🎊","💛","🐼"];
+  for (let i=0;i<14;i++){
+    const f = document.createElement('div');
+    f.className = 'fall'; f.textContent = ems[i%ems.length];
+    f.style.left = Math.random()*95+"vw";
+    f.style.animationDelay = Math.random()*1.2+"s";
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(), 4000);
+  }
+}
+function closeCelebrate(){ document.getElementById('celebrate').style.display='none'; }
+
+/* ================= 单词本 ================= */
+let bookOpen = {};
+function renderBook(){
+  const n = Object.keys(S.learned).length;
+  document.getElementById('bookStat').textContent = `词库共 ${ALL_WORDS.length} 个单词 · 已学会 ${n} 个`;
+  let html = "";
+  const seen = new Set();
+  for (const key in RAW){
+    const bar = key.indexOf('|');
+    const emoji = key.slice(0,bar), name = key.slice(bar+1);
+    const words = ALL_WORDS.filter(w=>w.topic===name);
+    if (!words.length) continue;
+    const learnedN = words.filter(w=>S.learned[w.w]).length;
+    html += `<div class="card"><div class="lesson-head" onclick="toggleBook('${name}')">
+      <span class="l-ico">${emoji}</span>
+      <div style="flex:1;"><div style="font-weight:bold; font-size:15px;">${name}</div>
+      <div class="sub">${learnedN}/${words.length}</div></div>
+      <span id="barrow-${Math.abs(hashStr(name))}">▼</span></div>
+      <div class="lesson-body" id="bsec-${Math.abs(hashStr(name))}">`;
+    words.forEach(w=>{
+      const st = S.learned[w.w];
+      html += `<div class="reward-item" onclick="speak('${w.w}')" style="cursor:pointer;">
+        <div class="r-ico">${st?"✅":"🔒"}</div>
+        <div class="r-info"><div class="r-name">${w.w}</div><div class="r-cost">${w.m}</div></div>
+        <div style="font-size:12px; color:#B0A08E;">${st?`✔${st.right||0} ✘${st.wrong||0}`:'未学'}</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+  document.getElementById('bookList').innerHTML = html;
+}
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;} return h; }
+function toggleBook(name){
+  const id = Math.abs(hashStr(name));
+  const b = document.getElementById('bsec-'+id);
+  b.classList.toggle('open');
+  document.getElementById('barrow-'+id).textContent = b.classList.contains('open')?'▲':'▼';
+}
+
+/* ================= 奖励商店 ================= */
+let editIdx = -1;
+function renderRewards(){
+  let html = "";
+  S.rewards.forEach((r,i)=>{
+    const ok = S.points >= r.c;
+    const redeemed = S.redeemed.filter(x=>x.i===i).length;
+    if (i === editIdx){
+      html += `<div class="card"><div class="parent-row">
+        <input type="text" id="editName${i}" value="${r.n.replace(/"/g,'')}">
+        <input type="number" id="editCost${i}" class="cost" value="${r.c}" min="1">
+      </div>
+      <button class="btn small teal" onclick="saveEdit(${i})">💾 保存</button>
+      <button class="btn small ghost" onclick="cancelEdit()">取消</button></div>`;
+    } else {
+      html += `<div class="card"><div class="reward-item">
+        <div class="r-ico">${r.e||'🎁'}</div>
+        <div class="r-info"><div class="r-name">${r.n}</div><div class="r-cost">需要 ⭐${r.c}</div></div>
+        <div class="r-btns">
+          ${redeemed?`<span class="r-badge">已兑 ${redeemed} 次</span>`
+            :`<button class="btn small ${ok?'yellow':'ghost'}" ${ok?'':'disabled'} onclick="redeem(${i})">兑换</button>`}
+          <button class="btn small ghost" onclick="editReward(${i})">✏️</button>
+          <button class="btn small danger" onclick="delReward(${i})">🗑️</button>
+        </div>
+      </div></div>`;
+    }
+  });
+  document.getElementById('rewardList').innerHTML = html;
+  document.getElementById('cfgNew').value = S.dailyCount;
+  document.getElementById('cfgQuiz').value = S.quizCount;
+  document.getElementById('cfgGrammar').value = S.gCount;
+  document.getElementById('cfgPhonics').value = S.pCount;
+  document.getElementById('cfgFollow').value = S.followMode;
+}
+function editReward(i){ editIdx = i; renderRewards(); }
+function cancelEdit(){ editIdx = -1; renderRewards(); }
+function saveEdit(i){
+  const n = document.getElementById('editName'+i).value.trim();
+  const c = parseInt(document.getElementById('editCost'+i).value);
+  if (!n || !c || c<1){ uiAlert("请填写奖励名称和星星数", "✏️"); return; }
+  S.rewards[i].n = n; S.rewards[i].c = c;
+  save(); editIdx = -1; renderRewards();
+}
+function delReward(i){
+  const r = S.rewards[i];
+  uiConfirm("确定删除奖励「"+r.n+"」吗？", ()=>{ S.rewards.splice(i,1); save(); renderRewards(); uiAlert("已删除「"+r.n+"」","🗑️"); });
+}
+function redeem(i){
+  const r = S.rewards[i];
+  if (S.points < r.c) return;
+  uiConfirm("确定用 ⭐"+r.c+" 颗星星兑换「"+r.n+"」吗？", ()=>{
+    S.points -= r.c;
+    S.redeemed.push({d:todayStr(), i:i, n:r.n});
+    S.log.unshift({d:todayStr(), txt:"🎁 兑换了 "+r.n, p:-r.c});
+    save(); refreshHeader(); renderRewards();
+    showCelebrate("兑换成功！", "🎁", "「"+r.n+"」等你找爸爸妈妈领取啦！");
+  });
+}
+function addReward(){
+  const n = document.getElementById('rewardName').value.trim();
+  const c = parseInt(document.getElementById('rewardCost').value);
+  if (!n || !c || c<1){ uiAlert("请填写奖励名称和星星数", "✏️"); return; }
+  const icons = ["🎁","🚗","🎪","🍭","🎮","📚","🎠","🧸","🍔","🎈"];
+  S.rewards.push({n:n, c:c, e:icons[Math.floor(Math.random()*icons.length)]});
+  save(); renderRewards();
+  document.getElementById('rewardName').value = "";
+  document.getElementById('rewardCost').value = "";
+}
+function saveCfg(){
+  const n = parseInt(document.getElementById('cfgNew').value);
+  const q = parseInt(document.getElementById('cfgQuiz').value);
+  const g = parseInt(document.getElementById('cfgGrammar').value);
+  const ph = parseInt(document.getElementById('cfgPhonics').value);
+  if (!n || n<1 || n>500){ uiAlert("每天新词数需在 1 ~ 500 之间", "⚠️"); return; }
+  if (!q || q<1 || q>100){ uiAlert("每次答题数需在 1 ~ 100 之间", "⚠️"); return; }
+  if (isNaN(g) || g<0 || g>100){ uiAlert("每天语法题数需在 0 ~ 100 之间", "⚠️"); return; }
+  if (isNaN(ph) || ph<0 || ph>100){ uiAlert("每天拼读题数需在 0 ~ 100 之间", "⚠️"); return; }
+  S.dailyCount = n; S.quizCount = q; S.gCount = g; S.pCount = ph;
+  if (S.today && S.today.newDone===0) S.today.plan = buildPlan();
+  save(); uiAlert("✅ 已保存：每天学 "+n+" 个新词，答题 "+q+" 道，语法 "+g+" 题，拼读 "+ph+" 题", "💾");
+}
+function saveFollowMode(){
+  S.followMode = document.getElementById('cfgFollow').value;
+  save();
+  const txt = { on:'麦克风检测（读对才能继续）', confirm:'家长确认（读完后家长点确认）', off:'已关闭（可直接点我学会了）' }[S.followMode];
+  uiAlert("✅ 跟读模式已保存：" + txt + "\n回到「今日」页重新点「开始学单词」即可生效", "🎤");
+}
+function resetAll(){
+  uiConfirm("⚠️ 将清空所有学习记录、星星和打卡，重新开始。确定吗？", ()=>{
+    uiConfirm("真的要清空吗？此操作无法恢复！", ()=>{
+      localStorage.removeItem(KEY);
+      S = loadState(); rollDay(); go('home');
+      uiAlert("已全部清空，重新开始啦！加油！", "🌱");
+    });
+  });
+}
+
+/* ================= 语法 ================= */
+function renderGrammar(){
+  let html = "";
+  GRAMMAR.forEach((g,gi)=>{
+    const total = g.q.length;
+    const doneN = g.q.filter((q,qi)=>S.gdone[gi+"_"+qi]).length;
+    html += `<div class="card">
+      <div class="lesson-head" onclick="toggleLesson(${gi})">
+        <span class="l-ico">${g.e}</span>
+        <div style="flex:1;"><div style="font-weight:bold; font-size:15px;">第${gi+1}课 ${g.t}</div>
+        <div class="sub">小练习 ${doneN}/${total}</div></div>
+        <span id="arrow${gi}">▼</span>
+      </div>
+      <div class="lesson-body" id="lesson${gi}">
+        ${g.body}
+        ${g.q.map((q,qi)=>`<div class="gq">${qi+1}. ${q.q}</div>
+          <div id="gopts${gi}_${qi}">
+            ${q.o.map((o,oi)=>`<button class="opt-btn" style="font-size:16px; padding:10px;" onclick="gAns(${gi},${qi},${oi},this)">${o}</button>`).join('')}
+          </div>
+          <div class="feedback" id="gfb${gi}_${qi}"></div>`).join('')}
+      </div>
+    </div>`;
+  });
+  document.getElementById('grammarList').innerHTML = html;
+}
+function toggleLesson(gi){
+  const b = document.getElementById('lesson'+gi);
+  b.classList.toggle('open');
+  document.getElementById('arrow'+gi).textContent = b.classList.contains('open')?'▲':'▼';
+}
+function gAns(gi, qi, oi, btn){
+  const g = GRAMMAR[gi], q = g.q[qi];
+  const id = gi+"_"+qi;
+  if (S.gdone[id]) return;
+  const wrap = document.getElementById('gopts'+gi+"_"+qi);
+  [...wrap.children].forEach(b=>b.disabled=true);
+  const fb = document.getElementById('gfb'+gi+"_"+qi);
+  if (oi === q.a){
+    btn.classList.add('correct');
+    fb.textContent = "✅ 答对啦！+1⭐"; fb.className = "feedback good";
+    S.gdone[id] = true;
+    addPoints(1, "语法题答对");
+  } else {
+    btn.classList.add('wrong');
+    wrap.children[q.a].classList.add('correct');
+    fb.textContent = "❌ 再想想，正确答案已标出，读一读讲解吧！"; fb.className = "feedback bad";
+  }
+  rollDay();
+  S.today.gAns = (S.today.gAns||0)+1;
+  save();
+  maybeCheckin();
+}
+
+/* ================= 拼读规律 ================= */
+function renderPhonics(){
+  let html = "";
+  PHONICS.forEach((g,pi)=>{
+    const total = g.q.length;
+    const doneN = g.q.filter((q,qi)=>S.pdone[pi+"_"+qi]).length;
+    html += `<div class="card">
+      <div class="lesson-head" onclick="togglePLesson(${pi})">
+        <span class="l-ico">${g.e}</span>
+        <div style="flex:1;"><div style="font-weight:bold; font-size:15px;">第${pi+1}课 ${g.t}</div>
+        <div class="sub">小练习 ${doneN}/${total}</div></div>
+        <span id="parrow${pi}">▼</span>
+      </div>
+      <div class="lesson-body" id="plesson${pi}">
+        ${g.body}
+        ${g.q.map((q,qi)=>`<div class="gq">${qi+1}. ${q.q} ${q.sp?`<button class="speak-btn" style="width:40px;height:40px;font-size:18px;vertical-align:middle;box-shadow:none;animation:none;" onclick="event.stopPropagation();speak('${q.sp}')">🔊</button>`:''}</div>
+          <div id="popts${pi}_${qi}">
+            ${q.o.map((o,oi)=>`<button class="opt-btn" style="font-size:16px; padding:10px;" onclick="pAns(${pi},${qi},${oi},this)">${o}</button>`).join('')}
+          </div>
+          <div class="feedback" id="pfb${pi}_${qi}"></div>`).join('')}
+      </div>
+    </div>`;
+  });
+  document.getElementById('phonicsList').innerHTML = html;
+}
+function togglePLesson(pi){
+  const b = document.getElementById('plesson'+pi);
+  b.classList.toggle('open');
+  document.getElementById('parrow'+pi).textContent = b.classList.contains('open')?'▲':'▼';
+}
+function pAns(pi, qi, oi, btn){
+  const g = PHONICS[pi], q = g.q[qi];
+  const id = pi+"_"+qi;
+  if (S.pdone[id]) return;
+  const wrap = document.getElementById('popts'+pi+"_"+qi);
+  [...wrap.children].forEach(b=>b.disabled=true);
+  const fb = document.getElementById('pfb'+pi+"_"+qi);
+  if (oi === q.a){
+    btn.classList.add('correct');
+    fb.textContent = "✅ 答对啦！+1⭐"; fb.className = "feedback good";
+    S.pdone[id] = true;
+    addPoints(1, "拼读题答对");
+  } else {
+    btn.classList.add('wrong');
+    wrap.children[q.a].classList.add('correct');
+    fb.textContent = "❌ 再想想，正确答案已标出，点🔊多听几遍吧！"; fb.className = "feedback bad";
+  }
+  rollDay();
+  S.today.pAns = (S.today.pAns||0)+1;
+  save();
+  maybeCheckin();
+}
+
+/* ================= 启动 ================= */
+rollDay();
+go('home');
+refreshHeader();
+console.log("词库单词总数（去重后）：" + ALL_WORDS.length);
+</script>
+</body>
+</html>
