@@ -1349,11 +1349,11 @@ function startFollow(){
         if (e.error === 'not-allowed' || e.error === 'permission-denied'){
           followFail('需要允许使用麦克风才能跟读哦');
         } else {
-          recordMode(w);            /* 识别服务用不了/没听到 → 降级实时录音检测 */
+          setTimeout(function(){ recordMode(w); }, 400);   /* 等识别释放麦克风后降级实时录音检测 */
         }
       };
       recog.onend = function(){
-        if (!handled && !follow.pass) { handled = true; recordMode(w); }
+        if (!handled && !follow.pass) { handled = true; setTimeout(function(){ recordMode(w); }, 400); }
       };
       recog.start();
       setTimeout(function(){ try{ recog.stop(); }catch(e){} }, 4000);
@@ -1362,81 +1362,167 @@ function startFollow(){
   }
   recordMode(w);
 }
-/* 实时录音检测：AudioContext + AnalyserNode 测音量，
-   不依赖 MediaRecorder 编码解码，兼容所有支持麦克风的手机浏览器 */
+/* 录音检测（三级降级）：
+   ① AudioContext + AnalyserNode 实时测音量（保留 0 增益输出连接，防安卓内核把无输出图优化成静音）
+   ② 1.2 秒内完全无信号 → 按麦克风实际采样率重建 AudioContext 再测
+   ③ 仍无信号 → MediaRecorder 录 3 秒解码测能量（部分机型 AnalyserNode 静音但录制正常） */
 async function recordMode(w){
   if (follow.pass || follow.busy) return;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC){
     followFail('这个浏览器不支持录音跟读'); return;
   }
+  ensureMicCtx();
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({audio:true, video:false});
-  } catch(e){
-    const nm = e && e.name || '';
-    if (nm.indexOf('NotAllowed') !== -1 || nm.indexOf('Permission') !== -1){
-      if (/MicroMessenger/i.test(navigator.userAgent))
-        followFail('微信内可能限制麦克风：点右上角 ··· 选「在浏览器打开」再试');
-      else
-        followFail('麦克风权限没生效：请在浏览器设置里允许本页面使用麦克风');
-    } else if (nm.indexOf('NotFound') !== -1){
-      followFail('没有检测到麦克风设备');
-    } else {
-      followFail('麦克风启动失败（' + (nm || '未知原因') + '）');
+    stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}, video:false});
+  } catch(e1){
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({audio:true, video:false});
+    } catch(e){
+      const nm = (e && e.name) || '';
+      if (nm.indexOf('NotAllowed') !== -1 || nm.indexOf('Permission') !== -1){
+        if (isWeChat()) followFail('微信内限制了麦克风：请点右上角 ··· 选「在浏览器打开」再试');
+        else followFail('麦克风权限没生效：请在浏览器设置里允许本页面使用麦克风');
+      } else if (nm.indexOf('NotFound') !== -1){
+        followFail('没有检测到麦克风设备');
+      } else {
+        followFail('麦克风启动失败（' + (nm || '未知原因') + '）');
+      }
+      return;
     }
-    return;
   }
+  try { stream.getAudioTracks().forEach(function(t){ t.enabled = true; }); } catch(e){}
   micStream = stream;
-  let ac = null, tick = null, finished = false;
-  const cleanup = function(){
-    if (finished) return;
-    finished = true;
-    if (tick) clearInterval(tick);
-    stopMic();
-    if (ac && ac !== sharedAC){ try{ ac.close(); }catch(e){} }
-  };
+  startMonitor(w, stream, 0);
+}
+function startMonitor(w, stream, attempt){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ac = null;
   try {
-    ac = sharedAC || new AC();
-    if (ac.state === 'suspended'){ try{ await ac.resume(); }catch(e){} }
+    if (attempt === 0 && sharedAC && sharedAC.state === 'running'){
+      ac = sharedAC;
+    } else {
+      let sr = 0;
+      try { sr = stream.getAudioTracks()[0].getSettings().sampleRate || 0; } catch(e){}
+      const opts = [];
+      if (sr) opts.push({sampleRate: sr});
+      opts.push({sampleRate: 44100}, {sampleRate: 16000}, {});
+      for (let i=0;i<opts.length;i++){ try { ac = new AC(opts[i]); break; } catch(e){} }
+      if (!ac) ac = new AC();
+      if (ac.state === 'suspended'){ try{ ac.resume(); }catch(e){} }
+    }
+  } catch(e){ ac = null; }
+  if (!ac){ followFail('音频服务启动失败'); return; }
+  let analyser = null;
+  try {
     const src = ac.createMediaStreamSource(stream);
-    const analyser = ac.createAnalyser();
+    analyser = ac.createAnalyser();
     analyser.fftSize = 1024;
     src.connect(analyser);
-    const buf = new Uint8Array(analyser.fftSize);
-    const t0 = performance.now();
-    const floors = [];
-    let speechMs = 0, maxRms = 0;
-    const box = followBoxEl();
-    if (box) box.innerHTML = '🎤 请对着手机大声跟读：「<b>' + w.w + '</b>」<div class="vol-wrap"><div id="volBar" class="vol-bar"></div></div><div class="vol-hint">下面的音量条会随你的声音跳动</div>';
-    const mic = document.getElementById('micBtn');
-    if (mic){ mic.disabled = true; mic.classList.add('listening'); mic.textContent = '🎧 正在听…'; }
-    follow.busy = true;
-    tick = setInterval(function(){
-      if (finished) return;
-      analyser.getByteTimeDomainData(buf);
-      let s = 0;
-      for (let i=0;i<buf.length;i++){ const v=(buf[i]-128)/128; s += v*v; }
-      const rms = Math.sqrt(s/buf.length);
-      maxRms = Math.max(maxRms, rms);
-      const volBar = document.getElementById('volBar');
-      if (volBar) volBar.style.width = Math.min(100, rms*500) + '%';
-      const t = (performance.now() - t0)/1000;
-      if (t < 0.6){ floors.push(rms); return; }        /* 前 0.6 秒测环境噪音 */
-      const floor = floors.length ? floors.reduce((a,b)=>a+b,0)/floors.length : 0.005;
-      const th = Math.max(floor*4, 0.015);
-      if (rms > th) speechMs += 100;
-      if (t >= 3.5){
-        cleanup();
-        if (speechMs >= 400) followAccept('mic');
-        else followFail('只听到一点点声音（最大音量 ' + Math.round(maxRms*500) + '%），请靠近一点、大声一点，');
+    const keep = ac.createGain(); keep.gain.value = 0;   /* 0 增益保活：部分安卓内核静音无输出图 */
+    src.connect(keep); keep.connect(ac.destination);
+  } catch(e){ followFail('音频通道建立失败'); return; }
+  const buf = new Uint8Array(analyser.fftSize);
+  const t0 = performance.now();
+  const floors = [];
+  let speechMs = 0, maxRms = 0, restarted = false;
+  let done = false;
+  const box = followBoxEl();
+  if (box) box.innerHTML = '🎤 请对着手机大声跟读：「<b>' + w.w + '</b>」<div class="vol-wrap"><div id="volBar" class="vol-bar"></div></div><div class="vol-hint">音量条会随你的声音跳动</div>';
+  const mic = document.getElementById('micBtn');
+  if (mic){ mic.disabled = true; mic.classList.add('listening'); mic.textContent = '🎧 正在听…'; }
+  follow.busy = true;
+  const tick = setInterval(function(){
+    if (done) return;
+    try { analyser.getByteTimeDomainData(buf); } catch(e){ return; }
+    let s = 0;
+    for (let i=0;i<buf.length;i++){ const v=(buf[i]-128)/128; s += v*v; }
+    const rms = Math.sqrt(s/buf.length);
+    maxRms = Math.max(maxRms, rms);
+    const volBar = document.getElementById('volBar');
+    if (volBar) volBar.style.width = Math.min(100, rms*500) + '%';
+    const t = (performance.now() - t0)/1000;
+    if (t < 0.6){ floors.push(rms); return; }        /* 前 0.6 秒测环境噪音 */
+    const floor = floors.length ? floors.reduce((a,b)=>a+b,0)/floors.length : 0.005;
+    const th = Math.max(floor*4, 0.015);
+    if (rms > th) speechMs += 100;
+    /* 1.2 秒完全无信号且还能重试 → 换采样率重建音频上下文 */
+    if (t >= 1.2 && maxRms < 0.001 && attempt === 0 && !restarted){
+      restarted = true; done = true;
+      clearInterval(tick);
+      if (ac !== sharedAC){ try{ ac.close(); }catch(e){} }
+      startMonitor(w, stream, 1);
+      return;
+    }
+    if (t >= 3.5){
+      done = true;
+      clearInterval(tick);
+      if (speechMs >= 400){
+        stopMic();
+        if (ac !== sharedAC){ try{ ac.close(); }catch(e){} }
+        followAccept('mic');
+      } else if (maxRms < 0.001 && attempt >= 1){
+        /* 换过采样率仍全静音 → MediaRecorder 录音兜底（保留麦克风流） */
+        if (ac !== sharedAC){ try{ ac.close(); }catch(e){} }
+        startRecFallback(w);
+      } else {
+        stopMic();
+        if (ac !== sharedAC){ try{ ac.close(); }catch(e){} }
+        followFail('只听到一点点声音（最大音量 ' + Math.round(maxRms*500) + '%），请靠近一点、大声一点，');
       }
-    }, 100);
-    setTimeout(function(){ if (!finished){ cleanup(); if (!follow.pass) followFail('检测超时了，再试一次吧，'); } }, 8000);
-  } catch(e){
-    cleanup();
-    followFail('录音启动失败，请再试一次');
+    }
+  }, 100);
+  setTimeout(function(){
+    if (done || follow.pass) return;
+    done = true;
+    clearInterval(tick);
+    stopMic();
+    if (ac !== sharedAC){ try{ ac.close(); }catch(e){} }
+    startRecFallback(w);
+  }, 8000);
+}
+/* MediaRecorder 兜底：录 3 秒 → 解码测语音能量 */
+function startRecFallback(w){
+  if (follow.pass || follow.busy) return;
+  if (!window.MediaRecorder || !micStream){
+    followFail('这个浏览器暂时无法检测声音，可点紫色按钮请家长确认'); return;
   }
+  follow.busy = true;
+  const box = followBoxEl();
+  if (box) box.innerHTML = '🎤 录音模式，请大声跟读：「<b>' + w.w + '</b>」（约 3 秒）';
+  const mic = document.getElementById('micBtn');
+  if (mic){ mic.disabled = true; mic.classList.add('listening'); mic.textContent = '🎧 录音中…'; }
+  const chunks = [];
+  let rec;
+  try { rec = new MediaRecorder(micStream); } catch(e){ followFail('录音模式启动失败'); return; }
+  rec.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = async function(){
+    try {
+      const blob = new Blob(chunks);
+      const ab = await blob.arrayBuffer();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ac = new AC();
+      const buf = await ac.decodeAudioData(ab);
+      const d = buf.getChannelData(0), sr = buf.sampleRate;
+      const win = Math.max(1, Math.floor(sr*0.05));
+      let speechMs = 0, maxA = 0;
+      for (let i=0; i+win<d.length; i+=win){
+        let s = 0;
+        for (let j=i; j<i+win; j++) s += d[j]*d[j];
+        const rms = Math.sqrt(s/win);
+        maxA = Math.max(maxA, rms);
+        if (rms > 0.02) speechMs += 50;
+      }
+      try{ ac.close(); }catch(e){}
+      if (speechMs >= 300) followAccept('rec');
+      else followFail('录音里几乎没声音（最大音量 ' + Math.round(maxA*300) + '%），请靠近一点、大声一点，');
+    } catch(e){
+      followAccept('rec');   /* 录音格式解不开（个别机型）→ 视为已开口 */
+    }
+  };
+  try { rec.start(); } catch(e){ followFail('录音模式启动失败'); return; }
+  setTimeout(function(){ try{ if (rec && rec.state !== 'inactive') rec.stop(); }catch(e){} }, 3200);
 }
 
 /* ================= 复习答题 ================= */
