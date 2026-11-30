@@ -100,6 +100,7 @@
   .vol-wrap { height:16px; background:#E5F5F3; border-radius:999px; margin:10px 26px 6px; overflow:hidden; border:2px solid #CDEDE9; }
   .vol-bar { height:100%; width:0%; background:linear-gradient(90deg,#4ECDC4,#FFD166,#FF7B54); border-radius:999px; transition:width .1s; }
   .vol-hint { font-size:12px; color:#7A9E99; }
+  .wx-banner { background:#FFF4E5; border:2px dashed #F0A04B; border-radius:16px; padding:14px; margin-bottom:14px; text-align:center; color:#7A4A1F; }
   .mic-btn {
     border:none; cursor:pointer; font-family:inherit; border-radius:999px;
     padding:10px 22px; font-size:16px; font-weight:bold; color:#fff;
@@ -1120,6 +1121,14 @@ function renderHome(){
         ${!pTaskDone() && S.pCount>0 && !pAllUsed ? '<button class="btn purple" onclick="go(\'phonics\')">🔊 去练拼读</button>':''}
       </div>`;
   }
+  if (isWeChat()){
+    html = `<div class="wx-banner">
+      <div style="font-weight:bold; font-size:15px;">⚠️ 微信里用不了跟读🎤和发音🔊</div>
+      <div style="font-size:13px; line-height:1.7; margin-top:6px;">微信会限制网页使用麦克风。<br>请点右上角「···」→ 选「<b>在浏览器打开</b>」，<br>或者先复制链接，再到浏览器里粘贴访问：</div>
+      <button class="btn small teal" style="margin-top:10px;" onclick="copyShareLink()">📋 一键复制链接</button>
+      <div style="margin-top:6px;"><a href="javascript:void(0)" onclick="this.parentElement.remove()" style="font-size:12px; color:#B0A08E;">我知道了，先在微信里继续用</a></div>
+    </div>` + html;
+  }
   card.innerHTML = html;
   document.getElementById('tipText').textContent = TIPS[Math.floor(Math.random()*TIPS.length)];
   document.getElementById('factText').textContent = FACTS[Math.floor(Math.random()*FACTS.length)];
@@ -1163,13 +1172,14 @@ function renderLearn(){
     followHtml = `<div id="followBox" class="follow-status ok">🎧 跟读检测已关闭，跟着读 3 遍就可以啦！</div>`;
     gateBtnDisabled = false;
   } else if (eff === 'confirm'){
-    followHtml = `<div id="followBox" class="follow-status">${restricted
-      ? '⚠️ 当前打开方式（微信/文件预览）用不了麦克风，已自动切换为<b>家长确认模式</b><br>'
-      : '👨‍👩‍👧 <b>家长确认模式</b>'}：孩子先点🔊听，再大声跟读 3 遍，<br>然后请家长点下面的紫色按钮确认</div>
+    followHtml = `<div id="followBox" class="follow-status">${isWeChat()
+      ? '⚠️ <b>微信里用不了麦克风</b>（微信限制了网页权限）<br>想自动检测跟读：复制链接后用浏览器打开<br>'
+      : '⚠️ 当前打开方式（微信/文件预览）用不了麦克风，已自动切换为<b>家长确认模式</b><br>'}：孩子先点🔊听，再大声跟读 3 遍，<br>然后请家长点下面的紫色按钮确认</div>
       <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
         <button class="mic-btn" id="micBtn" onclick="parentConfirm()">👨‍👩‍👧 我读好啦，请家长确认</button>
         <button class="btn small ghost" onclick="speak('${w.w}')">🔊 再听一遍</button>
-      </div>`;
+      </div>
+      ${isWeChat() ? '<button class="btn small teal" style="margin-top:10px;" onclick="copyShareLink()">📋 复制链接，用浏览器打开可自动检测跟读</button>' : ''}`;
   } else {
     followHtml = `<div id="followBox" class="follow-status">🎧 先点喇叭听发音，再点麦克风大声跟读，<br>读对了我才相信你学会啦！</div>
       <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
@@ -1289,10 +1299,38 @@ function stopMic(){
 function supportsRecog(){
   return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
+function isWeChat(){ return /MicroMessenger/i.test(navigator.userAgent); }
+function appShareUrl(){ return 'https://zixiong86.github.io/word-star/'; }
+function copyShareLink(){
+  const url = appShareUrl();
+  const done = () => uiAlert('✅ 链接已复制！<br><br>接着做：<br>1️⃣ 点微信右上角「···」<br>2️⃣ 选「在浏览器打开」<br>3️⃣ 在浏览器地址栏粘贴刚复制的链接并访问<br><br>浏览器里跟读🎤和发音🔊就都正常啦！', '📱');
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done).catch(()=>fallbackCopy(url, done));
+  } else fallbackCopy(url, done);
+}
+function fallbackCopy(text, cb){
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta); cb();
+  } catch(e){
+    uiAlert('复制失败，请手动记下网址，在浏览器输入：<br><b style="font-size:16px;">zixiong86.github.io/word-star</b>', '📱');
+  }
+}
+/* iOS/移动端：必须在用户点击的同一时刻创建并恢复 AudioContext，否则麦克风流是静音的 */
+let sharedAC = null;
+function ensureMicCtx(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!sharedAC && AC){ try{ sharedAC = new AC(); }catch(e){} }
+  if (sharedAC && sharedAC.state === 'suspended'){ try{ sharedAC.resume(); }catch(e){} }
+}
 function startFollow(){
   if (follow.pass || follow.busy) return;
   const w = learnQueue[learnIdx];
   if (!w) return;
+  ensureMicCtx();   /* 必须在点击手势内同步执行，否则手机上麦克风流无声 */
   if (supportsRecog()){
     try {
       const R = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1356,10 +1394,10 @@ async function recordMode(w){
     finished = true;
     if (tick) clearInterval(tick);
     stopMic();
-    try { ac && ac.close(); } catch(e){}
+    if (ac && ac !== sharedAC){ try{ ac.close(); }catch(e){} }
   };
   try {
-    ac = new AC();
+    ac = sharedAC || new AC();
     if (ac.state === 'suspended'){ try{ await ac.resume(); }catch(e){} }
     const src = ac.createMediaStreamSource(stream);
     const analyser = ac.createAnalyser();
