@@ -90,6 +90,19 @@
     box-shadow:0 5px 14px rgba(70,190,180,.45); animation:pulse 2s infinite;
   }
   @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .sent-line { display:flex; gap:10px; align-items:flex-start; background:#FFF7EA; border:2px dashed #FFD9A8; border-radius:14px; padding:10px 12px; margin-top:12px; text-align:left; }
+  .sent-en { font-size:15px; font-weight:bold; color:#4A3B2F; line-height:1.5; }
+  .sent-cn { font-size:13px; color:#8A7462; margin-top:2px; }
+  .sent-spk { border:none; background:#FFE1C4; border-radius:50%; width:34px; height:34px; font-size:16px; cursor:pointer; flex-shrink:0; }
+  .sent-quiz { font-size:19px; font-weight:bold; color:#4A3B2F; text-align:center; line-height:1.6; margin-bottom:6px; }
+  .sent-quiz-cn { font-size:14px; color:#8A7462; text-align:center; margin-bottom:10px; }
+  .tiles { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:12px 0 6px; }
+  .tile { min-width:44px; height:48px; font-size:20px; font-weight:bold; border:none; border-radius:10px; background:linear-gradient(135deg,#FFD97D,#FFB35C); color:#5B4636; cursor:pointer; box-shadow:0 3px 8px rgba(255,179,92,.4); }
+  .tile:disabled { opacity:.3; }
+  .spell-out { min-height:56px; background:#FFF7EA; border:2px dashed #FFD9A8; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:bold; letter-spacing:4px; color:#4A3B2F; padding:6px; }
+  .opt-long { font-size:14px !important; text-align:left; line-height:1.5; }
+  .lock-banner { background:#FFF0F0; border:2px solid #FFC9C9; border-radius:12px; padding:10px 14px; font-size:14px; color:#B04A4A; margin-bottom:12px; }
+  .ok-banner { background:#EFFAF6; border:2px solid #BFEAD9; border-radius:12px; padding:10px 14px; font-size:14px; color:#1F8F7E; margin-bottom:12px; }
   .follow-box {
     background:#F3FBFA; border:3px dashed #A8DCD6; border-radius:20px;
     padding:14px 12px; margin-bottom:14px; text-align:center;
@@ -227,6 +240,20 @@
     <h2>⭐ 星星记录</h2>
     <div id="pointsLog" style="font-size:14px; line-height:1.9; color:#8A7462;"></div>
   </div>
+  <div class="card">
+    <h2>📋 积分规则</h2>
+    <div style="font-size:14px; line-height:2.1; color:#5B4636;">
+      📖 学会 1 个新单词　<b>+2⭐</b><br>
+      ✏️ 复习答题答对 1 题　<b>+1⭐</b><br>
+      ✏️ 语法练习答对 1 题　<b>+1⭐</b><br>
+      🔤 拼读练习答对 1 题　<b>+1⭐</b><br>
+      📝 周六周测答对 1 题　<b>+1⭐</b>（每天只算一轮）<br>
+      🔥 完成每日四项任务打卡　<b>+5⭐</b><br>
+      🎊 连续打卡每满 7 天　<b>+10⭐</b><br>
+      🎁 兑换奖励　<b>-对应星星数</b>
+    </div>
+    <div class="tip">每日任务数量（新词/答题/语法/拼读）由家长在「奖励」页的家长专区设置；语法、拼读做满当日数量后自动锁定</div>
+  </div>
 </div>
 
 <!-- ============ 奖励 ============ -->
@@ -287,6 +314,12 @@
   <div id="phonicsList"></div>
 </div>
 
+<!-- ============ 周测与错题本 ============ -->
+<div class="page" id="page-test">
+  <div class="card" id="testCard"></div>
+  <div class="card" id="mistakeCard"></div>
+</div>
+
 <!-- 学习/答题全屏区域 -->
 <div class="page" id="page-learn"></div>
 <div class="page" id="page-quiz"></div>
@@ -309,6 +342,7 @@
   <button class="nav-btn" data-page="reward" onclick="go('reward')"><span class="ico">🎁</span>奖励</button>
   <button class="nav-btn" data-page="grammar" onclick="go('grammar')"><span class="ico">✏️</span>语法</button>
   <button class="nav-btn" data-page="phonics" onclick="go('phonics')"><span class="ico">🔤</span>发音</button>
+  <button class="nav-btn" data-page="test" onclick="go('test')"><span class="ico">📝</span>测试</button>
 </nav>
 
 <script>
@@ -353,6 +387,72 @@ for (const key in RAW){
     const o = {w:w, m:m, topic:name, emoji:emoji};
     WORD_MAP[w]=o; ALL_WORDS.push(o);
   });
+}
+
+/* ================= 句型例句（小学阶段重点句型，按主题模板 + 高频词定制） ================= */
+const SENT_TPL = {
+"动物":[["This is {a} {w}.","这是{c}。"],["Look at the {w}! It's cute.","看那只{c}！真可爱。"],["Do you like {w}s? Yes, I do.","你喜欢{c}吗？是的，我喜欢。"]],
+"食物":[["I like {w}.","我喜欢{c}。"],["The {w} is yummy.","这个{c}真好吃。"],["Have some {w}, please.","请吃点{c}。"]],
+"颜色形状":[["My favorite color is {w}.","我最喜欢的颜色是{c}。"],["It is {w}.","它是{c}的。"],["I can draw {a} {w}.","我会画{c}。"]],
+"数字":[["I have {w} apples.","我有{c}个苹果。"],["My lucky number is {w}.","我的幸运数字是{c}。"],["One, two, three... {w}!","一、二、三……{c}！"]],
+"时间与节日":[["Today is {W}.","今天是{c}。"],["See you on {W}!","{c}见！"],["I love {W}!","我爱{c}！"]],
+"身体与健康":[["This is my {w}.","这是我的{c}。"],["My {w} hurts.","我的{c}疼。"],["Touch your {w}!","摸摸你的{c}！"]],
+"家人朋友":[["This is my {w}.","这是我的{c}。"],["I love my {w}.","我爱我的{c}。"],["My {w} is kind to me.","我的{c}对我很好。"]],
+"学校":[["This is my {w}.","这是我的{c}。"],["I like my {w}.","我喜欢我的{c}。"],["We study {w} at school.","我们在学校学{c}。"]],
+"天气与宇宙":[["Look at the {w} in the sky!","看天上的{c}！"],["It's {w} today.","今天{c}。"],["I like the {w}.","我喜欢{c}。"]],
+"动作动词":[["I can {w}.","我会{c}。"],["I like to {w}.","我喜欢{c}。"],["Let's {w} together!","我们一起{c}吧！"]],
+"地点场所":[["This is {a} {w}.","这是一个{c}。"],["Let's go to the {w}.","我们去{c}吧。"],["I am at the {w} now.","我现在在{c}。"]],
+"形容词":[["It is {w}.","它是{c}。"],["I am {w} today.","我今天很{c}。"],["The panda is very {w}.","熊猫非常{c}。"]],
+"服装":[["I am wearing my {w}.","我穿着我的{c}。"],["This is my {w}.","这是我的{c}。"],["Put on your {w}!","穿上你的{c}！"]],
+"日常物品":[["This is my {w}.","这是我的{c}。"],["I have {a} {w}.","我有一个{c}。"],["Where is my {w}? It's on the desk.","我的{c}在哪里？在桌上。"]],
+"交通出行":[["I go to school by {w}.","我坐{c}去上学。"],["The {w} is fast.","{c}很快。"],["Look! The {w} is coming!","看！{c}来了！"]],
+"职业":[["My father is {a} {w}.","我爸爸是一名{c}。"],["I want to be {a} {w}.","我想成为一名{c}。"],["The {w} works hard.","{c}工作很努力。"]],
+"运动爱好":[["I like {w}.","我喜欢{c}。"],["My hobby is {w}.","我的爱好是{c}。"],["{W} is fun!","{c}真好玩！"]],
+"日常用语":[["Say \"{w}\" to your friend!","对朋友说\"{c}\"！"],["We say \"{w}\" every day.","我们每天都说\"{c}\"。"],["Can you say \"{w}\"? Yes, I can!","你会说\"{c}\"吗？会的！"]],
+"高频功能词":[["I can read \"{w}\".","我会读\"{c}\"。"],["Can you say \"{w}\"? Yes, I can!","你会说\"{c}\"吗？会的！"]],
+"自然地理":[["The {w} is beautiful.","这个{c}很美。"],["Look at the {w}!","看那个{c}！"],["I can see {a} {w} in the park.","我在公园里能看到{c}。"]],
+"高频名词":[["This is {a} {w}.","这是一个{c}。"],["I like the {w}.","我喜欢这个{c}。"],["Tell me about your {w}.","跟我讲讲你的{c}吧。"]],
+"拓展高频词":[["I want to {w}.","我想要{c}。"],["Let's {w}!","来{c}吧！"],["Don't {w} here!","不要在这里{c}！"]]
+};
+/* 高频功能词/代词/介词等定制例句（真实句型） */
+const FUNC_SENT = {
+"I":["I am a student.","我是一名学生。"],"you":["You are my good friend.","你是我的好朋友。"],
+"he":["He is my brother.","他是我的哥哥。"],"she":["She is my sister.","她是我的姐姐。"],
+"it":["It is a lovely cat.","它是一只可爱的猫。"],"we":["We are good friends.","我们是好朋友。"],
+"they":["They are my classmates.","他们是我的同学。"],"me":["Come with me, please.","请跟我来。"],
+"my":["This is my school bag.","这是我的书包。"],"your":["Is this your pen?","这是你的钢笔吗？"],
+"this":["This is an apple.","这是一个苹果。"],"that":["That is a big dog.","那是一只大狗。"],
+"these":["These are my books.","这些是我的书。"],"those":["Those are birds in the sky.","那些是天上的鸟。"],
+"what":["What is your name?","你叫什么名字？"],"who":["Who is that girl?","那个女孩是谁？"],
+"where":["Where is my cat?","我的猫在哪里？"],"when":["When do you go to school?","你什么时候上学？"],
+"why":["Why are you so happy?","你为什么这么开心？"],"how":["How are you? I am fine.","你好吗？我很好。"],
+"which":["Which one do you like?","你喜欢哪一个？"],"yes":["Yes, it is.","是的，它是。"],
+"no":["No, it isn't.","不，它不是。"],"and":["I like apples and bananas.","我喜欢苹果和香蕉。"],
+"but":["I like cats but not dogs.","我喜欢猫但不喜欢狗。"],"because":["I am happy because it is sunny.","我很开心因为今天是晴天。"],
+"in":["The cat is in the box.","猫在盒子里。"],"on":["The book is on the desk.","书在桌上。"],
+"at":["We get up at seven.","我们七点起床。"],"to":["Give it to me, please.","请把它给我。"],
+"from":["I get a gift from my mom.","我从妈妈那里得到一份礼物。"],"with":["I play with my friends.","我和朋友们一起玩。"],
+"for":["This gift is for you.","这份礼物是给你的。"],"under":["The ball is under the chair.","球在椅子下面。"],
+"behind":["The boy is behind the door.","男孩在门后面。"],"between":["The tree is between the two houses.","树在两座房子中间。"],
+"here":["Come here, please.","请到这里来。"],"there":["Look! The bus stops there.","看！公交车停在那里。"],
+"can":["I can swim very well.","我游泳游得很好。"],"will":["I will help you.","我会帮助你。"],
+"very":["The panda is very cute.","熊猫非常可爱。"],"always":["I always get up early.","我总是早起。"],
+"never":["I never give up.","我从不放弃。"],"hello":["Hello! Nice to meet you!","你好！很高兴见到你！"],
+"thank":["Thank you very much.","非常感谢你。"],"please":["Please open the door.","请打开门。"],
+"morning":["Good morning, Miss Li.","早上好，李老师。"],"night":["Good night, Mom.","晚安，妈妈。"]
+};
+function sentFor(w){
+  if (FUNC_SENT[w.w]) return {e:FUNC_SENT[w.w][0], c:FUNC_SENT[w.w][1]};
+  const t = SENT_TPL[w.topic] || [["I can say \"{w}\".","我会说\"{c}\"。"]];
+  const p = t[Math.abs(hashStr(w.w)) % t.length];
+  return { e: fillSent(p[0], w), c: fillSent(p[1], w) };
+}
+function fillSent(s, w){
+  const an = /^[aeiou]/i.test(w.w) ? "an" : "a";
+  return s.replace(/\{a(n)?\}/g, an)
+          .replace(/\{W\}/g, w.w.charAt(0).toUpperCase()+w.w.slice(1))
+          .replace(/\{w\}/g, w.w)
+          .replace(/\{c\}/g, w.m);
 }
 
 /* ================= 语法课程（22课×10题，覆盖小学至初一前全部语法） ================= */
@@ -956,7 +1056,8 @@ function loadState(){
     followMode: s.followMode || 'on',
     today: s.today||null, redeemed: s.redeemed||[],
     rewards: s.rewards||JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
-    gdone: s.gdone||{}, pdone: s.pdone||{}, log: s.log||[]
+    gdone: s.gdone||{}, pdone: s.pdone||{}, log: s.log||[],
+    mistakes: s.mistakes||{}, lastTest: s.lastTest||null
   };
 }
 let S = loadState();
@@ -975,9 +1076,9 @@ function rollDay(){
     save();
   }
 }
-/* 选出今天要学的新词：优先没学过的，学完后用答错最多的旧词补充 */
+/* 选出今天要学的新词（乱序！打乱全部主题顺序）：优先没学过的，学完后用答错最多的旧词补充 */
 function buildPlan(){
-  const un = ALL_WORDS.filter(w=>!S.learned[w.w]);
+  const un = shuffle(ALL_WORDS.filter(w=>!S.learned[w.w]));
   const plan = un.slice(0, S.dailyCount).map(w=>w.w);
   if (plan.length < S.dailyCount){
     const weak = Object.keys(S.learned)
@@ -1063,6 +1164,7 @@ function go(p){
   if (p==='reward') renderRewards();
   if (p==='grammar') renderGrammar();
   if (p==='phonics') renderPhonics();
+  if (p==='test') renderTest();
   refreshHeader();
 }
 function refreshHeader(){
@@ -1120,6 +1222,13 @@ function renderHome(){
         ${!gTaskDone() && S.gCount>0 && !gAllUsed ? '<button class="btn purple" onclick="go(\'grammar\')">✏️ 去练语法</button>':''}
         ${!pTaskDone() && S.pCount>0 && !pAllUsed ? '<button class="btn purple" onclick="go(\'phonics\')">🔊 去练拼读</button>':''}
       </div>`;
+  }
+  const sat = isSaturday();
+  const mN = Object.keys(S.mistakes||{}).length;
+  if (sat){
+    html += `<div style="margin-top:14px; text-align:center;"><button class="btn yellow" onclick="startWeeklyTest()">📝 周六大测开始啦！点这里考试</button></div>`;
+  } else if (mN > 0){
+    html += `<div class="tip" style="margin-top:10px;">📕 错题本有 ${mN} 个词等着复习，去「测试」页看看吧</div>`;
   }
   if (isWeChat()){
     html = `<div class="wx-banner">
@@ -1187,6 +1296,7 @@ function renderLearn(){
         <button class="btn small ghost" onclick="speak('${w.w}')">🔊 再听一遍</button>
       </div>`;
   }
+  const sent = sentFor(w);
   pg.innerHTML = `
     <div class="q-topic">第 ${learnIdx+1} / ${learnQueue.length} 个 ${isNew?'🌱 新词':'📖 复习'} · ${w.topic}</div>
     <div class="flashcard">
@@ -1194,6 +1304,10 @@ function renderLearn(){
       <div class="word-big">${w.w}</div>
       <button class="speak-btn" onclick="speak('${w.w}')">🔊</button>
       <div class="meaning">${w.m}</div>
+      <div class="sent-line">
+        <button class="sent-spk" onclick="speak(decodeURIComponent('${encodeURIComponent(sent.e)}'))">🔊</button>
+        <div><div class="sent-en">💬 ${sent.e}</div><div class="sent-cn">${sent.c}</div></div>
+      </div>
       <div class="topic-chip">📚 ${w.topic}</div>
     </div>
     <div class="follow-box">${followHtml}</div>
@@ -1525,40 +1639,222 @@ function startRecFallback(w){
   setTimeout(function(){ try{ if (rec && rec.state !== 'inactive') rec.stop(); }catch(e){} }, 3200);
 }
 
-/* ================= 复习答题 ================= */
-let quizQs = [], quizIdx = 0, quizRight = 0;
+/* ================= 复习答题（多题型引擎：日常答题 / 周六周测 / 错题复习） =================
+   题型：0 看英文选中文 | 1 听音选词 | 2 看中文选英文 | 3 点字母拼单词
+         4 句子选词填空 | 5 选正确拼写 | 6 英文句子选中文意思                        */
+let quizQs = [], quizIdx = 0, quizRight = 0, quizMode = 'daily', testRight = 0;
+let spellState = [];
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function escapeReg(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function misspell(w){
+  if (w.length < 3) return w + w.charAt(0);
+  const s = w.split('');
+  const i = Math.floor(Math.random()*(s.length-1));
+  const t = s[i]; s[i] = s[i+1]; s[i+1] = t;
+  const out = s.join('');
+  return out===w ? (w.charAt(0) + w.slice(1).split('').reverse().join('')) : out;
+}
+function canTiles(w){ return /^[A-Za-z-]+$/.test(w) && w.length<=10 && w.length>=2; }
+function wordMatches(s, w){ return new RegExp('\\b'+escapeReg(w.w)+'(?:s|es)?\\b','i').test(s); }
+function others3(w, pool){
+  const src = shuffle((pool && pool.length>=4 ? pool : ALL_WORDS).filter(x=>x.w!==w.w && x.m!==w.m));
+  if (src.length < 3) src.push(...shuffle(ALL_WORDS.filter(x=>x.w!==w.w && x.m!==w.m)).slice(0, 3-src.length));
+  return src.slice(0,3);
+}
+function makeQ(w, type, pool){
+  const q = { word:w, type:type };
+  const others = others3(w, pool);
+  if (type===0){
+    q.title = w.w; q.sub = "它是什么意思？";
+    q.opts = shuffle([w.m].concat(others.map(o=>o.m))); q.ans = w.m;
+  } else if (type===1){
+    q.title = "🔊 听一听"; q.sub = "我读的是哪个单词？";
+    q.opts = shuffle([w.w].concat(others.map(o=>o.w))); q.ans = w.w;
+  } else if (type===2){
+    q.title = w.m; q.sub = "它的英文是什么？";
+    q.opts = shuffle([w.w].concat(others.map(o=>o.w))); q.ans = w.w;
+  } else if (type===5){
+    q.title = w.m; q.sub = "想一想，哪个拼写是对的？";
+    const wrongs = new Set(); let guard = 0;
+    while (wrongs.size<3 && guard++<60){ const ms = misspell(w.w); if (ms!==w.w && !wrongs.has(ms)) wrongs.add(ms); }
+    let k = 1; while (wrongs.size<3) wrongs.add(w.w + 'x'.repeat(k++));
+    q.opts = shuffle([w.w].concat(Array.from(wrongs))); q.ans = w.w;
+  } else if (type===4){
+    const s = sentFor(w);
+    if (!wordMatches(s.e, w)) return makeQ(w, 2, pool);
+    q.sent = s;
+    q.title = s.e.replace(new RegExp('\\b'+escapeReg(w.w)+'(?:s|es)?\\b','i'), '____');
+    q.sub = "选出填进句子的单词";
+    q.opts = shuffle([w.w].concat(others.map(o=>o.w))); q.ans = w.w;
+  } else if (type===6){
+    const s = sentFor(w);
+    q.title = s.e; q.sub = "这句话是什么意思？";
+    const ds = shuffle(ALL_WORDS.filter(x=>x.w!==w.w)).slice(0,3);
+    q.opts = shuffle([s.c].concat(ds.map(o=>sentFor(o).c))); q.ans = s.c;
+  } else {
+    q.type = 3; q.title = w.m; q.sub = "点字母，拼出这个单词";
+    q.ans = w.w; q.tiles = shuffle(w.w.split(''));
+  }
+  return q;
+}
+/* 每日复习答题 */
 function startQuiz(){
   rollDay();
+  quizMode = 'daily';
   let pool = ALL_WORDS.filter(w=>S.learned[w.w]);
   if (pool.length < 4) pool = pool.concat(ALL_WORDS.slice(0,8));
   const n = Math.min(S.quizCount, Math.max(pool.length, 4));
-  const picks = shuffle([...pool]).slice(0, n);
-  quizQs = picks.map(w=>{
-    const type = Math.floor(Math.random()*3);
-    const others = shuffle(ALL_WORDS.filter(x=>x.w!==w.w && x.m!==w.m)).slice(0,3);
-    let q = {word:w, type};
-    if (type===0){
-      q.title = w.w; q.sub = "它是什么意思？";
-      q.opts = shuffle([w.m, ...others.map(o=>o.m)]);
-      q.ans = w.m;
-    } else if (type===1){
-      q.title = "🔊 听一听"; q.sub = "我读的是哪个单词？";
-      q.opts = shuffle([w.w, ...others.map(o=>o.w)]);
-      q.ans = w.w;
-    } else {
-      q.title = w.m; q.sub = "它的英文是什么？";
-      q.opts = shuffle([w.w, ...others.map(o=>o.w)]);
-      q.ans = w.w;
-    }
-    return q;
+  const picks = shuffle(pool.slice()).slice(0, n);
+  const typeBag = shuffle([0,1,2,4,5]);
+  quizQs = picks.map((w,i)=>{
+    let type = typeBag[i % typeBag.length];
+    if (type===4 && !wordMatches(sentFor(w).e, w)) type = 5;
+    return makeQ(w, type, pool);
   });
   quizIdx = 0; quizRight = 0;
   go('quiz'); renderQuiz();
 }
+/* 周六周测 */
+function isSaturday(){ return new Date().getDay()===6; }
+function weekPool(){
+  const now = Date.now();
+  const week = Object.keys(S.learned).filter(w=>{
+    const d = S.learned[w] && S.learned[w].date;
+    if (!d) return false;
+    const t = new Date(d.replace(/-/g,'/')).getTime();
+    return !isNaN(t) && now-t >= 0 && now-t <= 7*86400000;
+  });
+  let pool = week.map(w=>WORD_MAP[w]).filter(Boolean);
+  if (pool.length < 15){
+    const older = shuffle(Object.keys(S.learned).filter(w=>week.indexOf(w)<0)).map(w=>WORD_MAP[w]).filter(Boolean);
+    pool = pool.concat(older.slice(0, 15-pool.length));
+  }
+  return pool;
+}
+function startWeeklyTest(){
+  rollDay();
+  const pool = weekPool();
+  if (pool.length < 5){ uiAlert("这周学的单词还不够呢，先去「今日」学单词吧！", "📚"); return; }
+  const n = pool.length >= 20 ? 25 : pool.length;
+  const bag = shuffle([0,1,2,4,5,6]);
+  quizQs = shuffle(pool.slice()).slice(0, n).map((w,i)=>{
+    let type = bag[i % bag.length];
+    if (type===4 && !wordMatches(sentFor(w).e, w)) type = 6;
+    return makeQ(w, type, pool);
+  });
+  quizMode = 'test'; testRight = 0; quizIdx = 0; quizRight = 0;
+  go('quiz'); renderQuiz();
+}
+/* 错题复习 */
+function startMistakeReview(){
+  rollDay();
+  const words = Object.keys(S.mistakes||{});
+  if (!words.length){ uiAlert("错题本是空的，太棒啦！", "🎉"); return; }
+  const pool = shuffle(words.map(w=>WORD_MAP[w]).filter(Boolean)).slice(0,10);
+  if (!pool.length){ uiAlert("错题本里的单词暂时无法复习", "😅"); return; }
+  const bag = shuffle([0,2,5]);
+  quizQs = pool.map((w,i)=>makeQ(w, bag[i%bag.length], pool));
+  quizMode = 'mistake'; quizIdx = 0; quizRight = 0;
+  go('quiz'); renderQuiz();
+}
 function renderQuiz(){
   const pg = document.getElementById('page-quiz');
-  if (quizIdx >= quizQs.length){
+  if (quizIdx >= quizQs.length){ finishQuiz(); return; }
+  const q = quizQs[quizIdx];
+  const head = quizMode==='daily' ? `第 ${quizIdx+1} / ${quizQs.length} 题　答对 +1⭐`
+    : quizMode==='test' ? `📝 本周大测　第 ${quizIdx+1} / ${quizQs.length} 题`
+    : `📕 错题复习　第 ${quizIdx+1} / ${quizQs.length} 题`;
+  let body = '';
+  if (q.type===1){
+    body = `<div style="text-align:center;"><button class="speak-btn" onclick="speak('${q.word.w}')">🔊</button></div>`;
+  } else if (q.type===4){
+    body = `<div class="sent-quiz">${q.title}</div>`;
+  } else if (q.type===6){
+    body = `<div class="sent-quiz">${q.title} <button class="sent-spk" style="vertical-align:middle;" onclick="speak(decodeURIComponent('${encodeURIComponent(q.title)}'))">🔊</button></div>`;
+  } else if (q.type===3){
+    body = `<div id="spellOut" class="spell-out">&nbsp;</div>
+      <div id="tiles" class="tiles">${q.tiles.map((t,i)=>`<button class="tile" id="tile${i}" onclick="tapTile(this,'${t}')">${t}</button>`).join('')}</div>
+      <div style="text-align:center; margin-top:4px;"><button class="btn small ghost" onclick="clearTiles()">↺ 清除重拼</button></div>`;
+  } else {
+    body = `<div class="q-main">${q.title}</div>`;
+  }
+  const optsHtml = q.type===3 ? '' :
+    `<div id="opts">${q.opts.map(o=>`<button class="opt-btn ${q.type===6?'opt-long':''}" onclick="pick(this,'${encodeURIComponent(o)}','${encodeURIComponent(q.ans)}','${q.word.w}')">${o}</button>`).join('')}</div>`;
+  pg.innerHTML = `
+    <div class="q-topic">${head}</div>
+    <div class="card">
+      ${body}
+      <div class="sub" style="text-align:center; margin-bottom:12px;">${q.sub}</div>
+      ${optsHtml}
+      <div class="feedback" id="fb"></div>
+      <div style="text-align:center;"><button class="btn" id="nextBtn" style="display:none;" onclick="quizNext()">下一题 ▶️</button></div>
+    </div>`;
+  if (q.type===1) speak(q.word.w);
+  spellState = [];
+}
+/* 统一判定（三种模式共用） */
+function judge(right, w, extraHtml){
+  const fb = document.getElementById('fb');
+  const word = WORD_MAP[w];
+  if (right){
+    if (fb){ fb.innerHTML = "太棒了，答对啦！+1⭐" + (extraHtml||""); fb.className = "feedback good"; }
+    quizRight++;
+    if (quizMode==='test') testRight++;
+    if (S.learned[w]) S.learned[w].right = (S.learned[w].right||0)+1;
+    if (quizMode==='mistake') delete S.mistakes[w];
+    addPoints(1, "答对了 "+w);
+  } else {
+    if (fb){ fb.innerHTML = `正确答案：<b>${word?word.w:w}</b>${word?`（${word.m}）`:''}，记住它哦！` + (extraHtml||""); fb.className = "feedback bad"; }
+    if (S.learned[w]) S.learned[w].wrong = (S.learned[w].wrong||0)+1;
+    else S.learned[w] = {date:todayStr(), right:0, wrong:1};
+    if (quizMode!=='mistake'){
+      S.mistakes[w] = { d:todayStr(), n:((S.mistakes[w]&&S.mistakes[w].n)||0)+1 };
+    }
+  }
+  save();
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+function pick(btn, o, ans, w){
+  const ov = decodeURIComponent(o), av = decodeURIComponent(ans);
+  const btns = document.querySelectorAll('#opts .opt-btn');
+  btns.forEach(b=>b.disabled=true);
+  const right = ov===av;
+  if (right){ btn.classList.add('correct'); }
+  else {
+    btn.classList.add('wrong');
+    btns.forEach(b=>{ if (decodeURIComponent(b.textContent)===av) b.classList.add('correct'); });
+  }
+  let extra = "";
+  const cur = quizQs[quizIdx];
+  if (cur && cur.type===4 && cur.sent){
+    extra = `<div class="sent-quiz-cn" style="text-align:left; margin-top:8px;">${cur.sent.e.replace('____','<b>'+cur.ans+'</b>')}<br>${cur.sent.c}</div>`;
+  }
+  judge(right, w, extra);
+}
+function tapTile(btn, ch){
+  spellState.push(ch);
+  btn.disabled = true;
+  renderSpell();
+  const target = quizQs[quizIdx].ans;
+  if (spellState.length === target.length){
+    document.querySelectorAll('#tiles .tile').forEach(b=>b.disabled=true);
+    const right = spellState.join('') === target;
+    if (right) speak(target);
+    judge(right, target);
+  }
+}
+function renderSpell(){
+  const el = document.getElementById('spellOut');
+  if (el) el.textContent = spellState.join(' ');
+}
+function clearTiles(){
+  spellState = [];
+  document.querySelectorAll('#tiles .tile').forEach(b=>b.disabled=false);
+  renderSpell();
+}
+function quizNext(){ quizIdx++; renderQuiz(); }
+function finishQuiz(){
+  if (quizMode==='daily'){
     S.today.quizDone = true;
     save();
     if (!maybeCheckin()){
@@ -1567,43 +1863,65 @@ function renderQuiz(){
     setTimeout(()=>{ go('home'); }, 100);
     return;
   }
-  const q = quizQs[quizIdx];
-  pg.innerHTML = `
-    <div class="q-topic">第 ${quizIdx+1} / ${quizQs.length} 题　答对 +1⭐</div>
-    <div class="card">
-      ${q.type===1 ? `<div style="text-align:center;"><button class="speak-btn" onclick="speak('${q.word.w}')">🔊</button></div>`:''}
-      <div class="q-main">${q.title}</div>
-      <div class="sub" style="text-align:center; margin-bottom:12px;">${q.sub}</div>
-      <div id="opts">${q.opts.map(o=>`<button class="opt-btn" onclick="pick(this,'${encodeURIComponent(o)}','${encodeURIComponent(q.ans)}','${q.word.w}')">${o}</button>`).join('')}</div>
-      <div class="feedback" id="fb"></div>
-      <div style="text-align:center;"><button class="btn" id="nextBtn" style="display:none;" onclick="quizNext()">下一题 ▶️</button></div>
-    </div>`;
-  if (q.type===1) speak(q.word.w);
-}
-function pick(btn, o, ans, w){
-  const ov = decodeURIComponent(o), av = decodeURIComponent(ans);
-  const btns = document.querySelectorAll('#opts .opt-btn');
-  btns.forEach(b=>b.disabled=true);
-  const fb = document.getElementById('fb');
-  const word = WORD_MAP[w];
-  if (ov === av){
-    btn.classList.add('correct');
-    fb.textContent = "太棒了，答对啦！+1⭐"; fb.className = "feedback good";
-    quizRight++;
-    if (S.learned[w]) S.learned[w].right = (S.learned[w].right||0)+1;
-    addPoints(1, "答对了 "+w);
-  } else {
-    btn.classList.add('wrong');
-    btns.forEach(b=>{ if (decodeURIComponent(b.textContent)===av) b.classList.add('correct'); });
-    fb.innerHTML = `正确答案：<b>${av}</b>${word?`（${word.m}）`:''}，记住它哦！`; fb.className = "feedback bad";
-    if (S.learned[w]) S.learned[w].wrong = (S.learned[w].wrong||0)+1;
-    else S.learned[w] = {date:todayStr(), right:0, wrong:1};
+  if (quizMode==='test'){
+    const total = quizQs.length;
+    const score = Math.round(testRight/total*100);
+    const grade = score===100 ? "满分！你就是单词小明星！🌟"
+      : score>=90 ? "优秀！继续保持！🎉"
+      : score>=80 ? "良好！再细心一点就更好啦！👍"
+      : score>=60 ? "及格啦，复习一下错题本，下周一定更好！💪"
+      : "别灰心，错题都收进错题本了，复习后再挑战！🐼";
+    S.lastTest = { date: todayStr(), score: score, right: testRight, total: total };
+    if (!S.today.testStar){ addPoints(testRight, "周测答对"); S.today.testStar = true; }
+    save();
+    showCelebrate(`周测成绩：${score} 分`, score>=80?"🏆":"📝", `答对 ${testRight}/${total} 题。${grade}`);
+    setTimeout(()=>{ go('test'); }, 100);
+    return;
   }
   save();
-  document.getElementById('nextBtn').style.display = 'inline-block';
+  showCelebrate("错题复习完成！", "📕", `本次做对 ${quizRight}/${quizQs.length} 题。做对的单词已经从错题本搬走啦，继续加油！`);
+  setTimeout(()=>{ go('test'); }, 100);
 }
-function quizNext(){ quizIdx++; renderQuiz(); }
 
+/* ================= 周测与错题本页面 ================= */
+function renderTest(){
+  const sat = isSaturday();
+  const wd = "日一二三四五六".charAt(new Date().getDay());
+  const mN = Object.keys(S.mistakes||{}).length;
+  let html = `<h2>📝 本周大测试</h2>`;
+  if (S.lastTest){
+    html += `<div class="sub">上次成绩（${fmtDay(S.lastTest.date)}）：<b style="color:#FF7B54; font-size:20px;">${S.lastTest.score} 分</b>（答对 ${S.lastTest.right}/${S.lastTest.total} 题）</div>`;
+  }
+  if (sat){
+    html += `<div class="sub">今天是周六！大测开始啦：25 道题、百分制，考这一周学的单词和句型，答对每题还有星星拿！</div>
+      <div style="text-align:center; margin-top:12px;"><button class="btn yellow" onclick="startWeeklyTest()">🚀 开始周测</button></div>`;
+  } else {
+    html += `<div class="sub">周测每周六开放（今天是周${wd}）。先把这周的单词学好、错题复习好，周六来拿高分！</div>
+      <div class="tip" style="margin-top:8px;">测试范围：最近 7 天学过的单词，不够时会自动补充学过的旧词</div>`;
+  }
+  document.getElementById('testCard').innerHTML = html;
+  renderMistakes();
+}
+function renderMistakes(){
+  const keys = Object.keys(S.mistakes||{});
+  const box = document.getElementById('mistakeCard');
+  if (!keys.length){
+    box.innerHTML = `<h2>📕 错题本</h2><div class="sub">现在是空的，太棒啦！做错的单词会自动收进来，方便周末和下周复习。</div>`;
+    return;
+  }
+  let html = `<h2>📕 错题本（${keys.length} 个词待复习）</h2><div class="sub">做错的单词会住在这里，复习做对后就搬走啦～</div>`;
+  keys.slice(0,50).forEach(w=>{
+    const o = WORD_MAP[w]; const s = o ? sentFor(o) : null;
+    html += `<div class="reward-item" style="align-items:flex-start;">
+      <div class="r-ico">❌</div>
+      <div class="r-info"><div class="r-name">${w}　<span style="color:#8A7462; font-weight:normal; font-size:13px;">${o?o.m:''}</span></div>
+      ${s?`<div class="r-cost">${s.e}<br><span style="color:#8A7462;">${s.c}</span> <button class="sent-spk" style="width:26px;height:26px;font-size:13px;vertical-align:middle;" onclick="speak(decodeURIComponent('${encodeURIComponent(s.e)}'))">🔊</button></div>`:''}</div>
+      <div style="font-size:12px; color:#D9534F; white-space:nowrap;">错 ${S.mistakes[w].n} 次</div>
+    </div>`;
+  });
+  html += `<div style="text-align:center; margin-top:10px;"><button class="btn teal" onclick="startMistakeReview()">📝 复习错题（10 题一轮）</button></div>`;
+  box.innerHTML = html;
+}
 /* ================= 打卡 ================= */
 function doCheckin(){
   const t = todayStr();
@@ -1803,7 +2121,14 @@ function resetAll(){
 
 /* ================= 语法 ================= */
 function renderGrammar(){
+  rollDay();
   let html = "";
+  if (S.gCount > 0){
+    const ansN = Math.min(S.today.gAns||0, S.gCount);
+    html += gTaskDone()
+      ? `<div class="ok-banner">✅ 今日语法练习已完成（${ansN}/${S.gCount} 题）。明天继续加油，今天还可以自由翻看课程讲解！</div>`
+      : `<div class="lock-banner" style="background:#FFF7EA; border-color:#FFD9A8; color:#B07A2A;">📝 今日语法练习：已答 <b>${ansN} / ${S.gCount}</b> 题 — 做满 ${S.gCount} 题后今天会锁定，明天再来</div>`;
+  }
   GRAMMAR.forEach((g,gi)=>{
     const total = g.q.length;
     const doneN = g.q.filter((q,qi)=>S.gdone[gi+"_"+qi]).length;
@@ -1835,6 +2160,12 @@ function gAns(gi, qi, oi, btn){
   const g = GRAMMAR[gi], q = g.q[qi];
   const id = gi+"_"+qi;
   if (S.gdone[id]) return;
+  rollDay();
+  if ((S.today.gAns||0) >= gTarget()){
+    const fb = document.getElementById('gfb'+gi+"_"+qi);
+    fb.textContent = "🔒 今日语法练习已做满 "+gTarget()+" 题，明天再来挑战吧！"; fb.className = "feedback bad";
+    return;
+  }
   const wrap = document.getElementById('gopts'+gi+"_"+qi);
   [...wrap.children].forEach(b=>b.disabled=true);
   const fb = document.getElementById('gfb'+gi+"_"+qi);
@@ -1856,7 +2187,14 @@ function gAns(gi, qi, oi, btn){
 
 /* ================= 拼读规律 ================= */
 function renderPhonics(){
+  rollDay();
   let html = "";
+  if (S.pCount > 0){
+    const ansN = Math.min(S.today.pAns||0, S.pCount);
+    html += pTaskDone()
+      ? `<div class="ok-banner">✅ 今日拼读练习已完成（${ansN}/${S.pCount} 题）。明天继续加油，今天还可以自由点 🔊 听发音！</div>`
+      : `<div class="lock-banner" style="background:#FFF7EA; border-color:#FFD9A8; color:#B07A2A;">📝 今日拼读练习：已答 <b>${ansN} / ${S.pCount}</b> 题 — 做满 ${S.pCount} 题后今天会锁定，明天再来</div>`;
+  }
   PHONICS.forEach((g,pi)=>{
     const total = g.q.length;
     const doneN = g.q.filter((q,qi)=>S.pdone[pi+"_"+qi]).length;
@@ -1888,6 +2226,12 @@ function pAns(pi, qi, oi, btn){
   const g = PHONICS[pi], q = g.q[qi];
   const id = pi+"_"+qi;
   if (S.pdone[id]) return;
+  rollDay();
+  if ((S.today.pAns||0) >= pTarget()){
+    const fb = document.getElementById('pfb'+pi+"_"+qi);
+    fb.textContent = "🔒 今日拼读练习已做满 "+pTarget()+" 题，明天再来挑战吧！"; fb.className = "feedback bad";
+    return;
+  }
   const wrap = document.getElementById('popts'+pi+"_"+qi);
   [...wrap.children].forEach(b=>b.disabled=true);
   const fb = document.getElementById('pfb'+pi+"_"+qi);
